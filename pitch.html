@@ -604,7 +604,7 @@ function watchOthers(db) {
       try { var g = JSON.parse(r.data); if (g && g.state) games.push(g); } catch (e) {}
     });
     others = games;
-    if (view === 'stats') render();
+    if (view === 'stats' || view === 'menu' || view === 'list') render();
   }, function () {});
 }
 function allGames() {
@@ -1118,7 +1118,7 @@ function renderStats() {
 /* STATS END */
 function renderMenu() {
   app.innerHTML = '<div class="top">' + brand() + '</div><div class="panel"><div class="row" style="flex-direction:column;align-items:stretch">' +
-    '<button class="btn" id="mNew">New game</button><button class="btn ghost" id="mOld">Old games (' + store.games.length + ')</button><button class="btn ghost" id="mStats">Stats</button>' +
+    '<button class="btn" id="mNew">New game</button><button class="btn ghost" id="mOld">Old games (' + (window.kremerGuest ? allGames().length : store.games.length) + ')</button><button class="btn ghost" id="mStats">Stats</button>' +
     (liveDoc ? '<button class="btn ghost" id="mDisp">Use as live display</button>' : '') + '</div></div>';
   document.getElementById('mNew').addEventListener('click', function () { view = 'setup'; render(); });
   document.getElementById('mOld').addEventListener('click', function () { view = 'list'; render(); });
@@ -1135,6 +1135,34 @@ function renderMenu() {
     document.getElementById('mOld').hidden = true;
     if (d) { d.textContent = 'Watch live'; d.className = 'btn'; }
   }
+}
+var peekId = null;
+function renderPeek() {
+  var g = others.filter(function (x) { return x.id === peekId; })[0];
+  if (!g) { view = 'list'; renderList(); return; }
+  var c = compute(g.state);
+  var h = '<div class="top">' + brand() + '<button class="btn ghost" id="peekBack">Back to old games</button></div><div class="board">';
+  [0, 1].forEach(function (t) {
+    h += '<div class="team' + (t ? ' two' : '') + '"><div class="tag">' + (t ? 'Them' : 'Us') + (c.winner === t ? ' · Winner' : '') + '</div><div class="name">' + esc(tn(g.state, t)) + '</div><div class="num score">' + c.score[t] + '</div></div>';
+  });
+  h += '</div><div class="panel"><h2>Score sheet (view only)</h2><div class="scroll"><table><thead><tr><th>#</th><th>Bid</th><th>Us total</th><th>Them total</th></tr></thead><tbody>';
+  c.rows.forEach(function (r, i) {
+    h += '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + esc(g.state.names[r.h.bidder]) + ' ' + (r.h.bid === MOON ? 'Moon' : r.h.bid) + (r.res.made ? '' : ' (set)') + '</td><td>' + r.score[0] + '</td><td>' + r.score[1] + '</td></tr>';
+  });
+  app.innerHTML = h + '</tbody></table></div></div>';
+  document.getElementById('peekBack').addEventListener('click', function () { view = 'list'; render(); window.scrollTo(0, 0); });
+}
+function otherGamesPanel() {
+  if (!window.kremerGuest || !others.length) return '';
+  var h = '<div class="panel"><h2>Other games (view only)</h2>';
+  others.slice().sort(function (a, b) { return b.updated - a.updated; }).forEach(function (g) {
+    var c = compute(g.state);
+    h += '<div class="gamerow"><div class="ginfo"><div class="gscore"><b style="color:var(--t1)">Us</b> <span class="num">' + c.score[0] + '</span> <span class="sub">' + esc(tn(g.state, 0)) + '</span></div>' +
+      '<div class="gscore"><b style="color:var(--t2)">Them</b> <span class="num">' + c.score[1] + '</span> <span class="sub">' + esc(tn(g.state, 1)) + '</span></div>' +
+      '<div class="sub">' + (c.winner === null ? 'In progress' : 'Finished') + ', ' + dateTxt(g.updated) + '</div></div>' +
+      '<div class="row"><button class="btn" data-peek="' + esc(g.id) + '">View</button></div></div>';
+  });
+  return h + '</div>';
 }
 function renderList() {
   var h = '<div class="top">' + brand() + '</div>' +
@@ -1155,7 +1183,7 @@ function renderList() {
     else h += '<button class="btn" data-open="' + g.id + '">' + (w === null ? 'Resume' : 'View') + '</button><button class="btn ghost" data-ask="' + g.id + '">Delete</button>';
     h += '</div></div>';
   });
-  h += '</div><div class="panel"><h2>Import a game</h2><p class="note">Paste a game code from another device.</p>' +
+  h += '</div>' + otherGamesPanel() + '<div class="panel"><h2>Import a game</h2><p class="note">Paste a game code from another device.</p>' +
     '<textarea id="impBox" rows="3" placeholder="PITCH1:..." aria-label="Game code"></textarea>' +
     '<div class="row" style="margin-top:10px"><button class="btn ghost" id="impBtn">Import</button><span class="count" id="impMsg"></span></div></div>';
   app.innerHTML = h;
@@ -1173,6 +1201,7 @@ function renderList() {
     startDisplay(); render();
   });
   if (window.kremerGuest) app.querySelectorAll('[data-ask]').forEach(function (b) { b.remove(); });
+  app.querySelectorAll('[data-peek]').forEach(function (b) { b.addEventListener('click', function () { peekId = b.dataset.peek; view = 'peek'; render(); window.scrollTo(0, 0); }); });
   app.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openGame(b.dataset.open); }); });
   app.querySelectorAll('[data-ask]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = b.dataset.ask; render(); }); });
   app.querySelectorAll('[data-keep]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = null; render(); }); });
@@ -1442,6 +1471,7 @@ function render() {
   else if (view === 'game' && state) renderGame();
   else if (view === 'menu') renderMenu();
   else if (view === 'stats') renderStats();
+  else if (view === 'peek') renderPeek();
   else renderList();
   addSaveChip();
   fitDisplay();
