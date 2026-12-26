@@ -1147,6 +1147,10 @@ function renderMenu() {
   document.getElementById('mNew').addEventListener('click', function () { view = 'setup'; render(); });
   document.getElementById('mOld').addEventListener('click', function () { view = 'list'; render(); });
   document.getElementById('mStats').addEventListener('click', function () { view = 'stats'; render(); });
+  var home = document.createElement('button');
+  home.type = 'button'; home.className = 'btn ghost'; home.id = 'mHome'; home.textContent = '← Back to all games';
+  home.addEventListener('click', function () { location.href = './'; });
+  app.querySelector('.panel .row').appendChild(home);
   var d = document.getElementById('mDisp');
   if (d && window.kremerGuest) d.textContent = 'Watch live';
   if (d) d.addEventListener('click', function () {
