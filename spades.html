@@ -871,7 +871,7 @@ function wireGame(over) {
     var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text;
     entry.parentNode.appendChild(b); return b;
   }
-  var submit = stageButton('Submit bids', 'btn stagebtn'), back = stageButton('← Change bids', 'btn ghost backbids');
+  var submit = stageButton('Keep bids, go to tricks', 'btn stagebtn'), back = stageButton('← Change bids', 'btn ghost backbids');
   entry.parentNode.insertBefore(back, entry);
   entry.querySelectorAll('.prow:not(.head)').forEach(function (row) {
     var s = document.createElement('div'); s.className = 'said'; row.insertBefore(s, row.querySelector('.picks'));
@@ -912,7 +912,7 @@ function wireGame(over) {
       b.addEventListener('click', function () {
         var v = b.dataset.bid;
         setBid(turn, v === 'nil' || v === 'bnil' ? v : +v);
-        if (draft.bids.indexOf(null) < 0) window.scrollTo(0, 0);
+        if (draft.bids.indexOf(null) < 0) goStage(true);
       });
     });
     bidArea.querySelectorAll('[data-redo]').forEach(function (b) {
