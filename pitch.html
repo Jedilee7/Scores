@@ -489,7 +489,7 @@ function liveText() { return liveStatus === 'on' ? ' · display synced' : liveSt
 function setLiveStatus(s) { liveStatus = s; var el = document.getElementById('livechip'); if (el) el.textContent = liveText(); }
 function pushLive() { if (!liveDoc || role === 'display') return; clearTimeout(liveTimer); liveTimer = setTimeout(flushLive, 200); }
 function flushLive() {
-  if (!liveDoc || role === 'display') return;
+  if (!liveDoc || !myUid || role === 'display') return;
   if (liveBusy) { livePending = true; return; }
   liveBusy = true; livePending = false;
   var body = (view === 'game' && state && draft)
@@ -500,6 +500,7 @@ function flushLive() {
     .then(function () { liveBusy = false; if (livePending) flushLive(); });
 }
 /* BACKUP START: every saved game is also kept in the signed-in person's private space in the page database */
+var myUid = null, others = [], liveGames = [], livePick = null, liveCache = false;
 var syncCol = null, syncStarted = false, syncReady = false, syncSent = {}, syncChain = Promise.resolve(), syncState = '', syncWaiting = 0, syncFailed = false;
 function syncText() {
   return { on: 'Games saved online', saving: 'Saving online…', error: 'Latest changes are not backed up. Check your connection.',
@@ -567,6 +568,7 @@ function pushShared() {
   var gone = store.deleted || {};
   var records = store.games.map(gameRecord).concat(Object.keys(gone).map(function (id) { return { id: id, updated: gone[id], deleted: true }; }));
   records.forEach(function (rec) {
+    rec.by = myUid;
     var sig = JSON.stringify(rec);
     if (sharedSent[rec.id] === sig) return;
     sharedSent[rec.id] = sig;
@@ -590,6 +592,48 @@ function startViewing(db) {
     if (view === 'menu' || view === 'stats') render();
   }, function () {});
 }
+/* games scored by the other scorekeepers, so stats include everyone */
+function watchOthers(db) {
+  db.collection('shared').onSnapshot(function (snap) {
+    var games = [];
+    snap.docs.forEach(function (d) {
+      var r = d.data();
+      if (!r || r.deleted || r.by === myUid) return;
+      try { var g = JSON.parse(r.data); if (g && g.state) games.push(g); } catch (e) {}
+    });
+    others = games;
+    if (view === 'stats') render();
+  }, function () {});
+}
+function allGames() {
+  var have = {}, gone = store.deleted || {};
+  store.games.forEach(function (g) { have[g.id] = true; });
+  return store.games.concat(others.filter(function (g) { return !have[g.id] && !gone[g.id]; }));
+}
+/* which live game this screen is showing */
+function activeGames() {
+  return liveGames.filter(function (x) {
+    return x.id !== 'current' && x.d && x.d.mode === 'game' && x.d.state && Date.now() - x.d.updated < 12 * 3600000;
+  }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+}
+function pickLive() {
+  var list = activeGames(), found = null;
+  list.forEach(function (x) { if (x.id === livePick) found = x; });
+  if (!found) {
+    livePick = null; dispInit = false; dispWinner = null;
+    if (list.length === 1) { found = list[0]; livePick = found.id; }
+  }
+  displayData = found ? found.d : null;
+  if (found && !liveCache) {
+    var wnr = displayWinner(displayData);
+    if (dispInit && dispWinner === null && (wnr === 0 || wnr === 1)) celebrate(wnr);
+    dispInit = true; dispWinner = wnr;
+  }
+}
+function liveName(d) {
+  var n = d.state.names;
+  return esc(n.filter(function (x, i) { return i % 2 === 0; }).join(' & ')) + ' vs ' + esc(n.filter(function (x, i) { return i % 2 === 1; }).join(' & '));
+}
 function initSync(db) {
   if (syncStarted) return;
   syncStarted = true;
@@ -604,6 +648,10 @@ function initSync(db) {
       });
     }).then(function (id) {
       if (!id) return;
+      myUid = id; liveDoc = db.doc('live/' + id);
+      if (view === 'menu') render();
+      if (view === 'game') pushLive();
+      watchOthers(db);
       syncShared = db.collection('shared');
       syncCol = db.collection('data/users/' + id);
       syncCol.onSnapshot(function (snap) {
@@ -636,15 +684,12 @@ function startDisplay() {
   if (!liveDoc || unsubDisp) return;
   displayStatus = 'connecting';
   var timer = setTimeout(function () { if (displayStatus === 'connecting') { displayStatus = 'slow'; if (view === 'display') render(); } }, 10000);
-  unsubDisp = liveDoc.onSnapshot(function (snap) {
-    displayData = snap.exists ? snap.data() : null;
-    displayStatus = snap.metadata.fromCache ? 'cached' : 'live';
-    if (!snap.metadata.fromCache) {
-      clearTimeout(timer);
-      var wnr = displayWinner(displayData);
-      if (dispInit && dispWinner === null && (wnr === 0 || wnr === 1)) celebrate(wnr);
-      dispInit = true; dispWinner = wnr;
-    }
+  unsubDisp = liveDb.collection('live').onSnapshot(function (snap) {
+    liveGames = snap.docs.map(function (d) { return { id: d.id, d: d.data() }; });
+    liveCache = snap.metadata.fromCache;
+    displayStatus = liveCache ? 'cached' : 'live';
+    if (!liveCache) clearTimeout(timer);
+    pickLive();
     if (view === 'display') render();
   }, function () {
     clearTimeout(timer); displayStatus = 'error'; unsubDisp = null;
@@ -1030,7 +1075,7 @@ function statCard(x) {
     (trump && isSuit(trump) ? line('Favorite trump', suitSvg(trump, ' tiny') + ' ' + SUIT_NAME[trump]) : '') + '</div>';
 }
 function renderStats() {
-  var st = computeStats(store.games);
+  var st = computeStats(allGames());
   var h = '<div class="top">' + brand() + '<button class="btn ghost" id="statsBack">Main menu</button></div>';
   if (!st.hands) h += '<div class="panel"><p class="empty">No stats yet. Score a hand and they show up here.</p></div>';
   else {
@@ -1067,6 +1112,7 @@ function renderMenu() {
   document.getElementById('mOld').addEventListener('click', function () { view = 'list'; render(); });
   document.getElementById('mStats').addEventListener('click', function () { view = 'stats'; render(); });
   var d = document.getElementById('mDisp');
+  if (d && window.kremerGuest) d.textContent = 'Watch live';
   if (d) d.addEventListener('click', function () {
     role = 'display'; view = 'display';
     try { localStorage.setItem('pitch-role', 'display'); } catch (e) {}
@@ -1349,9 +1395,12 @@ function dispStatusText() {
   return { live: 'Live', cached: 'Reconnecting, showing last saved game', connecting: 'Connecting', slow: 'Cannot reach the live link yet', error: 'Connection lost, reload this page' }[displayStatus] || '';
 }
 function renderDisplay() {
-  var h = '<div class="top">' + brand() + '<span class="row"><span class="sub">' + esc(dispStatusText()) + '</span><button class="btn ghost" id="exitDisp">Exit display</button></span></div>';
+  var h = '<div class="top">' + brand() + '<span class="row"><span class="sub">' + esc(dispStatusText()) + '</span>' + (livePick && activeGames().length > 1 ? '<button class="btn ghost" id="otherGame">Other game</button>' : '') + '<button class="btn ghost" id="exitDisp">Exit display</button></span></div>';
   if (!liveDoc) {
     h += '<div class="panel"><p class="empty">The live display needs an internet connection. Tap Exit display to go back.</p></div>';
+  } else if (!livePick && activeGames().length > 1) {
+    h += '<div class="panel"><h2>Pick a game to watch</h2><div class="row" style="flex-direction:column;align-items:stretch">' +
+      activeGames().map(function (x) { return '<button class="btn" data-live="' + esc(x.id) + '">' + liveName(x.d) + '</button>'; }).join('') + '</div></div>';
   } else if (!displayData || displayData.mode !== 'game' || !displayData.state) {
     h += '<div class="panel"><p class="empty">Waiting for a game on your phone. Start or open a game there and it shows up here.</p></div>';
   } else {
@@ -1359,6 +1408,11 @@ function renderDisplay() {
   }
   app.innerHTML = h;
   wireParty();
+  app.querySelectorAll('[data-live]').forEach(function (b) {
+    b.addEventListener('click', function () { livePick = b.dataset.live; dispInit = false; dispWinner = null; pickLive(); render(); });
+  });
+  var og = document.getElementById('otherGame');
+  if (og) og.addEventListener('click', function () { livePick = null; displayData = null; dispInit = false; dispWinner = null; render(); });
   document.getElementById('exitDisp').addEventListener('click', function () {
     stopDisplay(); displayData = null; role = 'controller';
     try { localStorage.setItem('pitch-role', 'controller'); } catch (e) {}

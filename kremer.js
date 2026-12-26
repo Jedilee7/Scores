@@ -15,14 +15,22 @@
     doc: function (p) { return fs.doc(root + p); },
     collection: function (p) { return fs.collection(root + p); }
   };
-  var ready = new Promise(function (res) { var off = auth.onAuthStateChanged(function (u) { off(); res(u); }); });
+  /* people without a Google sign-in get a quiet ID for their own phone, so they can score their own games */
+  var ready = new Promise(function (res) {
+    var off = auth.onAuthStateChanged(function (u) {
+      off();
+      if (u) { window.kremerGuest = !!u.isAnonymous; res(u); return; }
+      auth.signInAnonymously().then(function (c) { window.kremerGuest = true; res(c.user); }, function () { res(null); });
+    });
+  });
 
-  /* only the scorekeeper's account may write; Firestore rules decide who that is */
+  /* only scorekeeper accounts may write; Firestore rules decide who that is */
   function checkOwner(u) {
     if (!u) return Promise.resolve(false);
+    if (u.isAnonymous) return Promise.resolve(true);
     var key = 'kremer-owner-' + u.uid;
     try { if (localStorage.getItem(key)) return Promise.resolve(true); } catch (e) {}
-    return fs.doc(root + 'owner/check').set({ at: Date.now() }).then(function () {
+    return fs.doc(root + 'scorers/' + u.uid).set({ at: Date.now() }).then(function () {
       try { localStorage.setItem(key, '1'); } catch (e) {}
       return true;
     }, function () { return false; });
@@ -34,7 +42,8 @@
   window.claude = { use: function (name) { return Promise.resolve(name === 'db' ? db : user); } };
 
   /* sign-in bar at the bottom of the page, hidden on the live display */
-  ready.then(function (u) {
+  ready.then(function (x) {
+    var u = x && !x.isAnonymous ? x : null;
     var bar = document.createElement('div'); bar.id = 'authbar';
     var link = document.createElement('a'); link.href = './'; link.textContent = 'All scoresheets';
     var btn = document.createElement('button'); btn.type = 'button';
