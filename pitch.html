@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-app="pitch"><head><meta charset=utf8><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en" data-app="pitch"><head><meta charset=utf8><meta name="robots" content="noindex"><meta name="theme-color" content="#0e4a33"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Kremer Pitch Scoresheet</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -327,7 +327,30 @@
   .wide .dwait { font-size: clamp(1.8rem, 6vmin, 4rem); }
   .wide .banner.win { font-size: clamp(1.4rem, 4.5vmin, 3rem); }
 </style>
-
+<style>
+.topbar{display:flex;gap:8px}.topbar .btn{flex:1;padding:10px 8px}
+.tools.small{justify-content:flex-end;gap:6px}.tools.small .btn{font-size:12px;font-weight:500;padding:4px 12px;min-height:32px;color:var(--muted)}.tools.small .btn.danger{color:var(--on-accent)}
+.wrap:not(.wide) .bboxes{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap:not(.wide) .bbox{padding:8px 10px}.wrap:not(.wide) .bname{font-size:1rem}
+.biddock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:2px solid var(--ink);box-shadow:0 -8px 24px rgba(0,0,0,.25);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.biddock>*{max-width:760px;margin-left:auto;margin-right:auto}
+.dockhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.15rem;margin-bottom:8px}
+.biddock .bidbtns{margin-top:0}.biddock .segbtn{border-radius:14px;padding:6px 4px}.biddock .segbtn{min-height:52px;font-size:1.15rem;min-width:56px}.biddock .note{margin-top:6px}
+</style>
+<style>
+body{--surface:#fbf6e8;--ink:#14201a;--muted:#4a574f;--line:#ddd5bd;--bg:#fbf6e8;--t1:#14503a;--t2:#9c2f1c;--t1-soft:#e0f0ea;--t2-soft:#f8e4de;--on-accent:#ffffff;--warn:#7a5200;--warn-soft:#f6ecd2;--bad:#a3321f;--red:#c0392b;color-scheme:light;background:#0e4a33;color:#fff;min-height:100vh}
+.panel,.team,.bbox,.biddock,select,input,textarea{color:var(--ink)}
+.team{background:#fbf6e8;border:0;border-top:10px solid var(--c);border-radius:20px}
+.team .score{color:#14201a}
+.top h1,.top .sub,.wrap>.note,.wrap>.row .note,#authbar a,#authbar span{color:#fff}
+.top .logo{background:#fbf6e8;color:#14201a}.top .logo .lred{color:#c0392b}
+.wrap>.topbar .btn.ghost,.wrap>.row .btn.ghost,.wrap>.top .btn.ghost,#authbar button{color:#fff;border-color:rgba(255,255,255,.55)}
+.wrap>.tools.small .btn.ghost{color:rgba(255,255,255,.85)}
+.wrap>.topbar .btn:not(.ghost),.wrap>.row .btn:not(.ghost):not(.danger),.panel .btn:not(.ghost):not(.danger){background:#ffd23f;color:#14201a}
+.wrap>.row .btn.danger{color:#fff;background:#a3321f;border-color:#a3321f}
+.bbox.on{background:#ffd23f}.bbox.on .tag,.bbox.on .bpick{color:#14201a}
+:focus-visible{outline-color:#ffd23f}
+body #authbar a,body #authbar span{color:#fff}body #authbar button{color:#fff;border-color:rgba(255,255,255,.55)}
+</style>
 <style>#authbar{max-width:760px;margin:28px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px}#authbar a{color:var(--muted)}#authbar button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px}body:has(.wrap.wide) #authbar{display:none}</style>
 <div class="wrap" id="app"></div>
 
@@ -816,6 +839,9 @@ function submitGame() {
 function renderGame() {
   var c = compute(state), over = c.winner !== null, P = state.points;
   var h = '<div class="top">' + brand() + '<span class="sub">Hand ' + (state.hands.length + (over ? 0 : 1)) + (over ? ' played' : '') + ' · ' + P + ' point<span id="livechip">' + liveText() + '</span></span></div>';
+  h += '<div class="topbar"><button class="btn ghost" id="listBtn">Main menu</button>' +
+    '<button class="btn' + (over ? '' : ' ghost') + '" id="rematchBtn">New game, same teams</button>' +
+    (window.kremerGuest && over && !isLocked() ? '<button class="btn" id="submitBtn">Submit game</button>' : '') + '</div>';
   if (over) h += winBanner(state, c);
 
   h += '<div class="board">';
@@ -869,14 +895,13 @@ function renderGame() {
   }
   h += '</div>';
 
-  h += '<div class="row"><button class="btn' + (over ? '' : ' ghost') + '" id="rematchBtn">New game, same teams</button>';
-  if (window.kremerGuest && over && !isLocked()) h += '<button class="btn" id="submitBtn">Submit game</button>';
+  h += '<div class="row tools">';
   if (state.hands.length && !isLocked()) h += '<button class="btn ghost" id="undoBtn">Undo last hand</button>';
-  if (window.kremerGuest && !isLocked()) h += '<button class="btn ghost" id="delGame">Delete game</button>';
   if (isLocked()) h += '<span class="note">Game submitted. It can no longer be changed.</span>';
-  h += '<button class="btn ghost" id="listBtn">Main menu</button>' +
+  h += '</div><div class="row tools small">' +
     (liveDoc ? '<button class="btn ghost" id="syncBtn">Sync display</button>' : '') +
-    '<button class="btn ghost" id="codeBtn">' + (showCode ? 'Hide code' : 'Share code') + '</button></div>';
+    '<button class="btn ghost" id="codeBtn">' + (showCode ? 'Hide code' : 'Share code') + '</button>' +
+    (window.kremerGuest && !isLocked() ? '<button class="btn ghost" id="delGame">Delete game</button>' : '') + '</div>';
   if (showCode) h += '<div class="panel"><h2>Game code</h2>' +
     '<p class="note">Copy this code, then paste it into Import on another phone to continue this game there. It is a copy as of now. Hands added later do not sync.</p>' +
     '<textarea id="codeBox" readonly rows="4" aria-label="Game code"></textarea>' +
@@ -889,7 +914,11 @@ function renderGame() {
 
 function wireGame(over) {
   function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
-  on('rematchBtn', function () { startGame(state.names.slice(), state.points, dealerOf(state, state.hands.length)); });
+  on('rematchBtn', function () {
+    var b = document.getElementById('rematchBtn');
+    if (compute(state).winner === null && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to start new'; return; }
+    startGame(state.names.slice(), state.points, dealerOf(state, state.hands.length));
+  });
   on('submitBtn', function () { submitGame(); render(); });
   on('delGame', function () {
     var b = document.getElementById('delGame'), id = store.currentId;
@@ -922,17 +951,21 @@ function wireGame(over) {
   function bidButtons(p, a) {
     function btn(v, label, off) { return '<button type="button" class="segbtn" data-bid="' + v + '"' + (off ? ' disabled' : '') + '>' + label + '</button>'; }
     var h = '<div class="seg bidbtns">' + btn('pass', 'Pass', p === a.dealer && a.high === null);
-    for (var v = 1; v <= P; v++) h += btn(v, v, a.high !== null ? v <= a.high : p === a.dealer && v < 2);
-    h += btn(MOON, 'Shoot the moon', false) + '</div>';
+    for (var v = 2; v <= P; v++) h += btn(v, v, a.high !== null && v <= a.high);
+    h += btn(MOON, 'Moon', false) + '</div>';
     if (p === a.dealer && a.high === null) h += '<p class="note">Everyone passed, so the dealer has to take it for at least 2.</p>';
     return h;
   }
   function paintBids() {
     var done = draft.bidder !== null && draft.bid !== null, box = document.getElementById('bidbox');
     var any = done || draft.bids.some(function (v) { return v !== null; });
-    box.innerHTML = bidBoxes(state, draft.bids, done ? draft.bidder : null, bidButtons) +
+    var turn = done ? null : auction(state, draft.bids), wasOpen = !!box.querySelector('.biddock');
+    var undo = any ? '<button type="button" class="btn ghost" id="bidUndo">Undo bid</button>' : '';
+    box.innerHTML = bidBoxes(state, draft.bids, done ? draft.bidder : null, null) +
       (done ? '<p class="dealline"><b>' + esc(state.names[draft.bidder]) + '</b> won the bid: ' + (draft.bid === MOON ? 'shooting the moon' : draft.bid) + '.</p>' : '') +
-      (any ? '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="bidUndo">Undo last bid</button></div>' : '');
+      (done ? '<div class="row" style="margin-top:10px">' + undo + '</div>' :
+        '<div class="biddock"><div class="dockhead"><span><b>' + esc(state.names[turn.turn]) + '</b>\u2019s bid' + (turn.turn === turn.dealer ? ' (dealer)' : '') + '</span>' + undo + '</div>' + bidButtons(turn.turn, turn) + '</div>');
+    app.style.paddingBottom = done ? '' : '190px';
     document.getElementById('afterbid').hidden = !done;
     document.getElementById('results').hidden = !done;
     box.querySelectorAll('[data-bid]').forEach(function (b) {
@@ -947,6 +980,7 @@ function wireGame(over) {
         commit();
       });
     });
+    if (done && wasOpen) document.getElementById('afterbid').scrollIntoView({ block: 'nearest' });
     var u = document.getElementById('bidUndo');
     if (u) u.addEventListener('click', function () {
       var order = auction(state, draft.bids).order;
@@ -1068,6 +1102,10 @@ function computeStats(games) {
     });
     if (c.winner === null) return;
     finished++;
+    if (c.winner === 0 || c.winner === 1) {
+      var w = c.winner, deficit = Math.max.apply(null, c.rows.map(function (r) { return r.score[1 - w] - r.score[w]; }));
+      if (deficit > 0) [side[w].team].concat(side[w].players).forEach(function (x) { x.comebacks = (x.comebacks || 0) + 1; x.bigBack = Math.max(x.bigBack || 0, deficit); });
+    }
     [0, 1].forEach(function (t) {
       var won = c.winner === t;
       [side[t].team].concat(side[t].players).forEach(function (x) {
@@ -1106,6 +1144,8 @@ function statCard(x) {
   return '<div class="scard"><div class="bname">' + esc(x.name) + '</div>' +
     line('Games won and lost', x.wins + ' W, ' + x.losses + ' L (' + pct(x.wins, x.games) + ')') +
     line('Win streak now / best', x.streak + ' / ' + x.bestStreak) +
+    line('Comeback wins', x.comebacks || 0) +
+    line('Biggest comeback', x.bigBack ? 'down ' + x.bigBack : '–') +
     line('Bids taken', x.bids) +
     line('Bids made / lost', x.made + ' / ' + x.set + ' (' + pct(x.made, x.bids) + ' made)') +
     line('Average bid', avgBid(x)) +
@@ -1121,6 +1161,8 @@ function renderStats() {
     var ws = function (x) { return x.wins; }, wt = function (x) { return many(x.wins, 'win'); };
     var awards = [
       ['Most wins (team)', leader(st.teams, ws, wt)],
+      ['Comeback kings (team)', leader(st.teams, function (x) { return x.comebacks || 0; }, function (x) { return many(x.comebacks, 'comeback'); })],
+      ['Biggest comeback (team)', leader(st.teams, function (x) { return x.bigBack || 0; }, function (x) { return 'from ' + x.bigBack + ' down'; })],
       ['Most wins (player)', leader(st.players, ws, wt)],
       ['Bids the most', leader(st.players, function (x) { return x.bids; }, function (x) { return many(x.bids, 'bid'); })],
       ['Best bidder (3+ bids)', leader(st.players, function (x) { return x.bids >= 3 ? x.made / x.bids : null; }, function (x) { return pct(x.made, x.bids) + ' made'; })],
@@ -1360,9 +1402,34 @@ function stopConfetti() {
   confettiRaf = null;
   var old = document.getElementById('confetti'); if (old) old.remove();
 }
+/* little card pictures, drawn once and reused */
+function cardSprites(dpr) {
+  function card(paint) {
+    var c = document.createElement('canvas'), k = dpr * 1.6; c.width = Math.round(24 * k); c.height = Math.round(34 * k);
+    var x = c.getContext('2d'); x.scale(k, k);
+    x.beginPath(); x.moveTo(4, .5); x.arcTo(23.5, .5, 23.5, 33.5, 3.5); x.arcTo(23.5, 33.5, .5, 33.5, 3.5); x.arcTo(.5, 33.5, .5, .5, 3.5); x.arcTo(.5, .5, 23.5, .5, 3.5); x.closePath();
+    x.fillStyle = '#fffdf5'; x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.stroke();
+    paint(x); return c;
+  }
+  var faces = [];
+  ['A', 'K', 'Q', 'J'].forEach(function (rank) {
+    ['\u2660', '\u2665', '\u2666', '\u2663'].forEach(function (suit, i) {
+      faces.push(card(function (x) {
+        x.fillStyle = i === 1 || i === 2 ? '#c0392b' : '#14201a'; x.textAlign = 'center';
+        x.font = 'bold 9px sans-serif'; x.fillText(rank, 6, 10);
+        x.font = '17px serif'; x.fillText(suit + '\uFE0E', 12, 25);
+      }));
+    });
+  });
+  faces.back = card(function (x) {
+    x.fillStyle = '#9c2f1c'; x.fillRect(3, 3, 18, 28);
+    x.strokeStyle = '#ffd23f'; x.lineWidth = 1.5; x.strokeRect(5.5, 5.5, 13, 23);
+  });
+  return faces;
+}
 function celebrate(team) {
   /* sound is for the iPad display only, so a phone at the table stays quiet */
-  try { if (typeof view !== 'undefined' && view === 'display') playCheer(); } catch (e) {}
+  try { getAudio(); unlockAudio(); setTimeout(playCheer, 80); } catch (e) {}
   try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   stopConfetti();
   var cv = document.createElement('canvas'), ctx = cv.getContext && cv.getContext('2d');
@@ -1404,6 +1471,12 @@ function celebrate(team) {
       delay: Math.random() * 4500, age: 0
     });
   }
+  parts = parts.filter(function (p, i) { return i % 3 === 0; });
+  var faces = cardSprites(dpr);
+  parts.forEach(function (p) {
+    p.face = faces[Math.floor(Math.random() * faces.length)];
+    p.size = 0.8 + Math.random() * 0.6; p.vr *= 2.5; p.vt *= 1.4;
+  });
   var start = performance.now(), last = start;
   function frame(now) {
     var dt = Math.max(0, Math.min((now - last) / 16.67, 3)); last = now;
@@ -1417,8 +1490,9 @@ function celebrate(team) {
       var alpha = p.age > 4800 ? 1 - (p.age - 4800) / 1800 : 1;
       if (alpha <= 0 || p.y > H + 20) return;
       alive++;
-      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.tilt));
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      var turn = Math.cos(p.tilt), img = turn < 0 ? faces.back : p.face, cw = 24 * p.size, ch = 34 * p.size;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(Math.max(0.08, Math.abs(turn)), 1);
+      ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch); ctx.restore();
     });
     if (alive && el < 14000) confettiRaf = requestAnimationFrame(frame); else stopConfetti();
   }
@@ -1504,6 +1578,7 @@ function renderDisplay() {
 }
 
 function render() {
+  app.style.paddingBottom = '';
   app.className = 'wrap' + (view === 'display' ? ' wide' : '');
   if (view === 'display') renderDisplay();
   else if (view === 'setup') renderSetup();
