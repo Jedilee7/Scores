@@ -569,11 +569,13 @@ function pushShared() {
   var records = store.games.map(gameRecord).concat(Object.keys(gone).map(function (id) { return { id: id, updated: gone[id], deleted: true }; }));
   records.forEach(function (rec) {
     rec.by = myUid;
+    var own = store.games.filter(function (g) { return g.id === rec.id; })[0];
+    rec.done = !!(own && own.submitted);
     var sig = JSON.stringify(rec);
     if (sharedSent[rec.id] === sig) return;
     sharedSent[rec.id] = sig;
     sharedChain = sharedChain.then(function () { return syncShared.doc(rec.id).set(rec); })
-      .then(function () {}, function () { delete sharedSent[rec.id]; setSync('error'); });
+      .then(function () {}, function () { delete sharedSent[rec.id]; if (!(window.kremerGuest && rec.done)) setSync('error'); });
   });
 }
 /* anyone who is not the owner only watches: live game and stats */
@@ -718,6 +720,7 @@ function tn(s, t) { return teamNames(s, t).join(' & '); }
 /* deal passes clockwise, one seat per hand */
 function dealerOf(s, i) { return ((s.startDealer || 0) + i) % s.names.length; }
 function startGame(names, points, dealer) {
+  submitGame();
   var ns = { names: names, points: points, startDealer: dealer || 0, hands: [] };
   var g = { id: uid(), created: Date.now(), updated: Date.now(), state: ns, draft: newDraft() };
   store.games.unshift(g); store.currentId = g.id;
@@ -788,6 +791,11 @@ function renderSetup() {
   });
 }
 
+function isLocked() { var g = cur(); return !!(window.kremerGuest && g && g.submitted); }
+function submitGame() {
+  var g = cur();
+  if (window.kremerGuest && g && !g.submitted && compute(g.state).winner !== null) { g.submitted = true; g.updated = Date.now(); save(); }
+}
 function renderGame() {
   var c = compute(state), over = c.winner !== null, P = state.points;
   var h = '<div class="top">' + brand() + '<span class="sub">Hand ' + (state.hands.length + (over ? 0 : 1)) + (over ? ' played' : '') + ' · ' + P + ' point<span id="livechip">' + liveText() + '</span></span></div>';
@@ -845,7 +853,9 @@ function renderGame() {
   h += '</div>';
 
   h += '<div class="row"><button class="btn' + (over ? '' : ' ghost') + '" id="rematchBtn">New game, same teams</button>';
-  if (state.hands.length) h += '<button class="btn ghost" id="undoBtn">Undo last hand</button>';
+  if (window.kremerGuest && over && !isLocked()) h += '<button class="btn" id="submitBtn">Submit game</button>';
+  if (state.hands.length && !isLocked()) h += '<button class="btn ghost" id="undoBtn">Undo last hand</button>';
+  if (isLocked()) h += '<span class="note">Game submitted. It can no longer be changed.</span>';
   h += '<button class="btn ghost" id="listBtn">Main menu</button>' +
     (liveDoc ? '<button class="btn ghost" id="syncBtn">Sync display</button>' : '') +
     '<button class="btn ghost" id="codeBtn">' + (showCode ? 'Hide code' : 'Share code') + '</button></div>';
@@ -862,12 +872,13 @@ function renderGame() {
 function wireGame(over) {
   function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
   on('rematchBtn', function () { startGame(state.names.slice(), state.points, dealerOf(state, state.hands.length)); });
+  on('submitBtn', function () { submitGame(); render(); });
   on('undoBtn', function () {
     var lastHand = state.hands.pop();
     draft = draftFromHand(lastHand, state.points);
     save(); render(); window.scrollTo(0, 0);
   });
-  on('listBtn', function () { store.currentId = null; state = null; draft = null; showCode = false; view = 'menu'; save(); render(); window.scrollTo(0, 0); });
+  on('listBtn', function () { submitGame(); store.currentId = null; state = null; draft = null; showCode = false; view = 'menu'; save(); render(); window.scrollTo(0, 0); });
   on('codeBtn', function () { showCode = !showCode; render(); });
   on('syncBtn', function () { clearTimeout(liveTimer); flushLive(); });
   var codeBox = document.getElementById('codeBox');
@@ -998,6 +1009,7 @@ function wireGame(over) {
 
 function openGame(id) {
   store.currentId = id; var g = cur(); if (!g) return;
+  submitGame();
   state = g.state; draft = normDraft(g.draft); g.draft = draft; view = 'game'; showCode = false; confirmDel = null;
   save(); render(); window.scrollTo(0, 0);
 }
@@ -1160,6 +1172,7 @@ function renderList() {
     try { localStorage.setItem('pitch-role', 'display'); } catch (e) {}
     startDisplay(); render();
   });
+  if (window.kremerGuest) app.querySelectorAll('[data-ask]').forEach(function (b) { b.remove(); });
   app.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openGame(b.dataset.open); }); });
   app.querySelectorAll('[data-ask]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = b.dataset.ask; render(); }); });
   app.querySelectorAll('[data-keep]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = null; render(); }); });
