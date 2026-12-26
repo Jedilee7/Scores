@@ -370,11 +370,12 @@ function flushLive() {
     ? { mode: 'game', state: { names: state.names, startDealer: state.startDealer, hands: state.hands }, draft: draft || newDraft() }
     : { mode: 'idle' };
   body.updated = Date.now();
+  if (body.mode === 'game') body.gid = store.currentId;
   liveDoc.set(body).then(function () { setLiveStatus('on'); }, function () { setLiveStatus('error'); })
     .then(function () { liveBusy = false; if (livePending) flushLive(); });
 }
 /* BACKUP START: every saved game is also kept in the signed-in person's private space in the page database */
-var syncWhy = '', myUid = null, others = [], liveGames = [], livePick = null, liveCache = false;
+var dead = {}, syncWhy = '', myUid = null, others = [], liveGames = [], livePick = null, liveCache = false;
 var syncCol = null, syncStarted = false, syncReady = false, syncSent = {}, syncChain = Promise.resolve(), syncState = '', syncWaiting = 0, syncFailed = false;
 function syncText() {
   return { on: 'Games saved online', saving: 'Saving online…', error: 'Latest changes are not backed up. Check your connection.' + (syncWhy ? ' (' + syncWhy + ')' : ''),
@@ -473,13 +474,16 @@ function startViewing(db) {
 function watchOthers(db) {
   db.collection('shared').onSnapshot(function (snap) {
     var games = [];
-    dropRemoved(snap.docs.map(function (d) { return d.data(); }));
+    var records = snap.docs.map(function (d) { return d.data(); });
+    records.forEach(function (r) { if (r && r.deleted) dead[r.id] = true; });
+    dropRemoved(records);
     snap.docs.forEach(function (d) {
       var r = d.data();
       if (!r || r.deleted || r.by === myUid) return;
       try { var g = JSON.parse(r.data); if (g && g.state) games.push(g); } catch (e) {}
     });
     others = games;
+    if (view === 'display') { pickLive(); render(); }
     if (view === 'stats' || view === 'menu' || view === 'list') render();
   }, function () {});
 }
@@ -503,7 +507,7 @@ function allGames() {
 /* which live game this screen is showing */
 function activeGames() {
   return liveGames.filter(function (x) {
-    return x.id !== 'current' && x.d && x.d.mode === 'game' && x.d.state && Date.now() - x.d.updated < 12 * 3600000;
+    return x.id !== 'current' && x.d && x.d.mode === 'game' && x.d.state && x.d.gid && !dead[x.d.gid] && !(store.deleted && store.deleted[x.d.gid]) && Date.now() - x.d.updated < 12 * 3600000;
   }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
 }
 function pickLive() {
@@ -511,7 +515,6 @@ function pickLive() {
   list.forEach(function (x) { if (x.id === livePick) found = x; });
   if (!found) {
     livePick = null; dispInit = false; dispWinner = null;
-    if (list.length === 1) { found = list[0]; livePick = found.id; }
   }
   displayData = found ? found.d : null;
   if (found && !liveCache) {
@@ -1300,10 +1303,10 @@ function dispStatusText() {
   return { live: 'Live', cached: 'Reconnecting, showing last saved game', connecting: 'Connecting', slow: 'Cannot reach the live link yet', error: 'Connection lost, reload this page' }[displayStatus] || '';
 }
 function renderDisplay() {
-  var h = '<div class="top">' + brand() + '<span class="row"><span class="sub">' + esc(dispStatusText()) + '</span>' + (livePick && activeGames().length > 1 ? '<button class="btn ghost" id="otherGame">Other game</button>' : '') + '<button class="btn ghost" id="exitDisp">Exit display</button></span></div>';
+  var h = '<div class="top">' + brand() + '<span class="row"><span class="sub">' + esc(dispStatusText()) + '</span>' + (livePick ? '<button class="btn ghost" id="otherGame">Pick another game</button>' : '') + '<button class="btn ghost" id="exitDisp">Exit display</button></span></div>';
   if (!liveDoc) {
     h += '<div class="panel"><p class="empty">The live display needs an internet connection. Tap Exit display to go back.</p></div>';
-  } else if (!livePick && activeGames().length > 1) {
+  } else if (!livePick && activeGames().length > 0) {
     h += '<div class="panel"><h2>Pick a game to watch</h2><div class="row" style="flex-direction:column;align-items:stretch">' +
       activeGames().map(function (x) { return '<button class="btn" data-live="' + esc(x.id) + '">' + liveName(x.d) + '</button>'; }).join('') + '</div></div>';
   } else if (!displayData || displayData.mode !== 'game' || !displayData.state) {
