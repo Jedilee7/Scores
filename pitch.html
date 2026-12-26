@@ -500,10 +500,10 @@ function flushLive() {
     .then(function () { liveBusy = false; if (livePending) flushLive(); });
 }
 /* BACKUP START: every saved game is also kept in the signed-in person's private space in the page database */
-var myUid = null, others = [], liveGames = [], livePick = null, liveCache = false;
+var syncWhy = '', myUid = null, others = [], liveGames = [], livePick = null, liveCache = false;
 var syncCol = null, syncStarted = false, syncReady = false, syncSent = {}, syncChain = Promise.resolve(), syncState = '', syncWaiting = 0, syncFailed = false;
 function syncText() {
-  return { on: 'Games saved online', saving: 'Saving online…', error: 'Latest changes are not backed up. Check your connection.',
+  return { on: 'Games saved online', saving: 'Saving online…', error: 'Latest changes are not backed up. Check your connection.' + (syncWhy ? ' (' + syncWhy + ')' : ''),
     off: 'Not backed up. Games are only on this device right now.' }[syncState] || 'Connecting to your saved games…';
 }
 function setSync(s) { syncState = s; var el = document.getElementById('savechip'); if (el) el.textContent = syncText(); }
@@ -517,7 +517,7 @@ function sendRecord(rec) {
   if (syncSent[rec.id] === sig) return;
   syncSent[rec.id] = sig; syncWaiting++; setSync('saving');
   syncChain = syncChain.then(function () { return syncCol.doc(rec.id).set(rec); })
-    .then(function () {}, function () { delete syncSent[rec.id]; syncFailed = true; })
+    .then(function () {}, function (e) { delete syncSent[rec.id]; syncFailed = true; syncWhy = 'own copy: ' + (e && e.code); })
     .then(function () { if (--syncWaiting === 0) { setSync(syncFailed ? 'error' : 'on'); syncFailed = false; } });
 }
 function pushGames() {
@@ -575,7 +575,7 @@ function pushShared() {
     if (sharedSent[rec.id] === sig) return;
     sharedSent[rec.id] = sig;
     sharedChain = sharedChain.then(function () { return syncShared.doc(rec.id).set(rec); })
-      .then(function () {}, function () { delete sharedSent[rec.id]; if (!(window.kremerGuest && rec.done)) setSync('error'); });
+      .then(function () {}, function (e) { delete sharedSent[rec.id]; if (!(window.kremerGuest && rec.done)) { syncWhy = 'shared copy: ' + (e && e.code); setSync('error'); } });
   });
 }
 /* anyone who is not the owner only watches: live game and stats */
@@ -1118,7 +1118,7 @@ function renderStats() {
 /* STATS END */
 function renderMenu() {
   app.innerHTML = '<div class="top">' + brand() + '</div><div class="panel"><div class="row" style="flex-direction:column;align-items:stretch">' +
-    '<button class="btn" id="mNew">New game</button><button class="btn ghost" id="mOld">Old games (' + (window.kremerGuest ? allGames().length : store.games.length) + ')</button><button class="btn ghost" id="mStats">Stats</button>' +
+    '<button class="btn" id="mNew">New game</button><button class="btn ghost" id="mOld">Old games (' + allGames().length + ')</button><button class="btn ghost" id="mStats">Stats</button>' +
     (liveDoc ? '<button class="btn ghost" id="mDisp">Use as live display</button>' : '') + '</div></div>';
   document.getElementById('mNew').addEventListener('click', function () { view = 'setup'; render(); });
   document.getElementById('mOld').addEventListener('click', function () { view = 'list'; render(); });
@@ -1153,7 +1153,7 @@ function renderPeek() {
   document.getElementById('peekBack').addEventListener('click', function () { view = 'list'; render(); window.scrollTo(0, 0); });
 }
 function otherGamesPanel() {
-  if (!window.kremerGuest || !others.length) return '';
+  if (!others.length) return '';
   var h = '<div class="panel"><h2>Other games (view only)</h2>';
   others.slice().sort(function (a, b) { return b.updated - a.updated; }).forEach(function (g) {
     var c = compute(g.state);
