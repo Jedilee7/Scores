@@ -1,0 +1,1397 @@
+<!doctype html><html lang="en" data-app="pitch"><head><meta charset=utf8><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kremer Pitch Scoresheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: one narrow score-sheet column. Scoreboard on top, deal strip, hand entry, then the running sheet. */
+  :root {
+    --bg: #f3f5f3;
+    --surface: #ffffff;
+    --ink: #101814;
+    --muted: #5d6963;
+    --line: #e2e6e2;
+    --t1: #17705a;
+    --t1-soft: #e0f0ea;
+    --t2: #bf4228;
+    --t2-soft: #f8e4de;
+    --on-accent: #ffffff;
+    --warn: #7a5200;
+    --warn-soft: #f6ecd2;
+    --bad: #a3321f;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1613; --surface: #17201c; --ink: #e6ece8; --muted: #93a39a; --line: #2a3731;
+      --t1: #5fc2a8; --t1-soft: #1b2f29; --t2: #e8826a; --t2-soft: #33201b;
+      --on-accent: #0f1613; --warn: #e3b34f; --warn-soft: #2d2512; --bad: #f0836c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1613; --surface: #17201c; --ink: #e6ece8; --muted: #93a39a; --line: #2a3731;
+    --t1: #5fc2a8; --t1-soft: #1b2f29; --t2: #e8826a; --t2-soft: #33201b;
+    --on-accent: #0f1613; --warn: #e3b34f; --warn-soft: #2d2512; --bad: #f0836c;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  h1, h2, .num { font-family: var(--font-display); }
+  h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  h2 { font-size: 0.78rem; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 700; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 44px; height: 44px; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 25px; height: 25px; fill: currentColor; display: block; }
+  .brand h1 { line-height: 1.1; }
+  .brand .sub { display: block; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.68rem; margin-top: 3px; }
+  .sub { color: var(--muted); font-size: 0.85rem; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; min-width: 0; box-shadow: 0 1px 2px rgba(16, 24, 20, 0.04), 0 12px 28px -16px rgba(16, 24, 20, 0.2); }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  /* scoreboard */
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .team { background: color-mix(in srgb, var(--c) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 22%, var(--line)); border-radius: 18px; padding: 14px 16px 16px; min-width: 0; --c: var(--t1); box-shadow: 0 12px 28px -18px rgba(16, 24, 20, 0.3); }
+  .team.two { --c: var(--t2); }
+  .team .name { font-weight: 600; font-size: 0.88rem; overflow-wrap: anywhere; }
+  .team .score { font-size: 3.7rem; line-height: 1.05; font-weight: 700; color: var(--c); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .pips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .pips i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--muted); display: block; }
+  .pips i.on { background: var(--c); border-color: var(--c); }
+  .bagtxt { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .banner { border-radius: 16px; padding: 14px 16px; background: var(--ink); color: var(--bg); font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+
+  .banner.win { --c: var(--t1); background: var(--c); color: var(--on-accent); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .banner.win.two { --c: var(--t2); }
+  .banner .again { font: inherit; font-size: 0.85rem; font-weight: 600; color: inherit; background: color-mix(in srgb, var(--on-accent) 18%, transparent); border: 1px solid color-mix(in srgb, var(--on-accent) 50%, transparent); border-radius: 999px; padding: 8px 16px; min-height: 40px; }
+  .team.winner { position: relative; z-index: 1; border-color: var(--c); box-shadow: 0 0 0 4px var(--c); animation: winpulse 1.3s ease-in-out infinite; }
+  .team.winner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--c); opacity: 0; pointer-events: none; animation: winwash 1.3s ease-in-out infinite; }
+  .team.winner .score { transform-origin: left center; animation: winflash 1.3s ease-in-out infinite; }
+  .board:has(.winner) .team:not(.winner), .dgrid:has(.winner) .team:not(.winner) { opacity: 0.45; }
+  @keyframes winpulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 4px var(--c), 0 0 0 0 transparent; }
+    50% { transform: scale(1.035); box-shadow: 0 0 0 7px var(--c), 0 0 56px 16px color-mix(in srgb, var(--c) 60%, transparent); }
+  }
+  @keyframes winwash { 0%, 100% { opacity: 0; } 50% { opacity: 0.3; } }
+  @keyframes winflash { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.75; transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) {
+    .team.winner, .team.winner .score { animation: none; }
+    .team.winner::after { animation: none; opacity: 0.16; }
+    .team.winner { box-shadow: 0 0 0 6px var(--c); }
+  }
+  .winmark { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: var(--c); color: var(--on-accent); font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: 0.14em; text-align: center; }
+  .dteam .winmark { margin-top: 16px; padding: 12px; font-size: 1.9rem; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+  .tag { font-family: var(--font-display); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c, var(--ink)); margin-bottom: 2px; }
+
+  /* dealer */
+  .seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .seat { border: 2px solid var(--c); background: transparent; color: var(--ink); border-radius: 14px; padding: 10px 12px; text-align: left; min-width: 0; --c: var(--t1); font-weight: 500; overflow-wrap: anywhere; }
+  .seat.two { --c: var(--t2); }
+  .seat small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 400; }
+  .seat.on { background: var(--c); color: var(--on-accent); }
+  .seat.on small { color: var(--on-accent); opacity: 0.85; }
+  .dealline { margin: 10px 0 0; font-size: 0.9rem; }
+  .dealline b { font-weight: 600; }
+
+  /* entry */
+  .entry { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .tcol { background: color-mix(in srgb, var(--c) 7%, transparent); border-radius: 14px; padding: 12px 14px 14px; min-width: 0; --c: var(--t1); }
+  .tcol.two { --c: var(--t2); }
+  .tcol h3 { font-size: 0.95rem; margin: 0 0 8px; color: var(--c); font-family: var(--font-display); overflow-wrap: anywhere; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .prow .pn { overflow-wrap: anywhere; font-size: 0.92rem; }
+  .prow.head { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+  select, input[type="text"] {
+    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 8px; width: 100%; min-height: 44px; min-width: 0;
+  }
+  .preview { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; color: var(--muted); min-height: 38px; }
+  .preview .big { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .preview ul { margin: 4px 0 0; padding-left: 18px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .count { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count.warn { color: var(--warn); background: var(--warn-soft); padding: 3px 8px; border-radius: 6px; }
+  .btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 600; background: var(--ink); color: var(--bg); min-height: 44px; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.danger { background: var(--bad); color: var(--on-accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* bidding counter */
+  .handhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .handhead h2 { margin: 0; }
+  .bidleft { display: flex; align-items: baseline; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; }
+  .bidleft .n { font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; min-width: 1.4ch; text-align: right; }
+  .bidleft .l { font-size: 0.78rem; color: var(--muted); line-height: 1.2; }
+  .bidleft.over { background: var(--warn-soft); border-color: var(--warn); }
+  .bidleft.over .n { color: var(--warn); }
+
+  /* sheet */
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+  th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th.t1, td.t1 { background: color-mix(in srgb, var(--t1-soft) 60%, transparent); }
+  th.t2, td.t2 { background: color-mix(in srgb, var(--t2-soft) 60%, transparent); }
+  td.tot { font-weight: 700; }
+  .neg { color: var(--bad); }
+  .lines { margin: 0; padding-left: 18px; font-size: 0.88rem; }
+  .lines li { margin-bottom: 2px; }
+  .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .empty { color: var(--muted); font-size: 0.92rem; }
+
+  /* live display (iPad) */
+  .wrap.wide { max-width: 1120px; }
+  .dgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dteam .score { font-size: clamp(4.2rem, 13vw, 8.5rem); }
+  .dteam .tag { font-size: 0.95rem; }
+  .dscore { display: flex; align-items: flex-end; flex-wrap: wrap; column-gap: 18px; }
+  .lasthand { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 0.9rem; }
+  .lasthand b { font-family: var(--font-display); font-size: clamp(1.8rem, 5.5vw, 3.2rem); font-weight: 700; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+  .lasthand small { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .dbags { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .dbags .bn { font-size: clamp(2.2rem, 7vw, 4rem); font-weight: 800; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+  .dbags .bl { font-size: 0.95rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .dplayers { margin-top: 14px; }
+  .dp { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--c) 25%, var(--line)); font-size: 1.15rem; overflow-wrap: anywhere; }
+  .dbid { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dmid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: center; }
+  .dealer-big { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; overflow-wrap: anywhere; }
+  .dcount { text-align: center; }
+  .dcount .n { font-family: var(--font-display); font-weight: 700; font-size: clamp(4.5rem, 12vw, 7.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .dcount.over .n { color: var(--warn); }
+
+  /* saved games */
+  .gamerow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .gamerow:last-child { border-bottom: 0; }
+  .ginfo { min-width: 0; flex: 1 1 220px; }
+  .gscore { overflow-wrap: anywhere; }
+  .gscore .num { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0 4px; }
+  textarea { font: 0.78rem/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; width: 100%; word-break: break-all; resize: vertical; }
+
+  /* setup */
+  .setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .setup label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 3px; }
+  .note { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+  /* ===== Pitch additions ===== */
+  :root { --red: #c0392b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --red: #f0836c; } }
+  :root[data-theme="dark"] { --red: #f0836c; }
+
+  /* logo tile is dark in light mode and light in dark mode, so the red flips too */
+  :root { --logored: #ff4d3d; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --logored: #d12b1c; } }
+  :root[data-theme="dark"] { --logored: #d12b1c; }
+  .logo svg { width: 30px; height: 30px; }
+  .logo .lred { color: var(--logored); }
+  .suit { width: 1.2em; height: 1.2em; fill: currentColor; display: inline-block; vertical-align: -0.2em; flex: none; }
+  .suit.red { color: var(--red); }
+  .suit.tiny { width: 0.95em; height: 0.95em; vertical-align: -0.1em; }
+
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin: 0 0 4px; }
+  .bidrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .lbl { margin-top: 2px; }
+  .suits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .suitbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 68px; padding: 8px 4px; border: 2px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); font-size: 0.74rem; font-weight: 600; min-width: 0; }
+  .suitbtn .suit { width: 1.9rem; height: 1.9rem; }
+  .suitbtn[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); box-shadow: 0 0 0 1px var(--ink); }
+
+  .resrow { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .resrow:last-of-type { border-bottom: 0; }
+  .rlabel { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+  .rlabel .sub { font-family: var(--font-body); font-weight: 400; margin-left: 6px; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .segbtn { flex: 1 1 0; min-width: 72px; border: 2px solid var(--c, var(--line)); background: transparent; color: var(--ink); border-radius: 999px; padding: 9px 12px; font-weight: 600; min-height: 44px; --c: var(--ink); }
+  .segbtn.us { --c: var(--t1); }
+  .segbtn.them { --c: var(--t2); }
+  .segbtn.none { --c: var(--muted); }
+  .segbtn[aria-pressed="true"] { background: var(--c); color: var(--on-accent); }
+  .segbtn.none[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .gamecnt { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #app .gamecnt input { font-size: 1.2rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .legend { font-size: 0.78rem; color: var(--muted); margin: 10px 0 0; }
+
+  .setupmode { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .modebtn { text-align: left; border: 2px solid var(--line); background: transparent; color: var(--ink); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+  .modebtn b { display: block; font-family: var(--font-display); font-size: 1.05rem; }
+  .modebtn small { display: block; color: var(--muted); margin-top: 2px; font-size: 0.8rem; }
+  .modebtn[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: 0 0 0 1px var(--ink); }
+
+  /* live display bid panel */
+  .dhand { color: var(--muted); font-size: 0.95rem; }
+  .dmode { text-align: center; font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: 0.02em; line-height: 1.1; margin: 4px 0 2px; }
+  .dmode span { color: var(--muted); font-weight: 600; }
+  .dbidp { --c: var(--t1); display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 22px; align-items: center; border: 2px solid color-mix(in srgb, var(--c) 45%, var(--line)); background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
+  .dbidp.two { --c: var(--t2); }
+  .dbidp h2 { margin-bottom: 6px; }
+  .bigname { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.1; color: var(--c); overflow-wrap: anywhere; }
+  .bignum { font-family: var(--font-display); font-weight: 700; font-size: clamp(4rem, 12vw, 7rem); line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+  .trumpbig { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 3rem); }
+  .trumpbig .suit { width: clamp(3rem, 10vw, 5.5rem); height: clamp(3rem, 10vw, 5.5rem); }
+  .dwait { font-size: clamp(1.4rem, 4vw, 2.2rem); color: var(--muted); font-family: var(--font-display); font-weight: 700; margin: 0; }
+  .dteam .dp { font-size: 1.3rem; }
+
+  .seg.nums { flex-wrap: nowrap; gap: 6px; }
+  .seg.nums .segbtn { min-width: 0; padding: 9px 0; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+  .segbtn:disabled { opacity: 0.28; cursor: not-allowed; }
+  .trumplock { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 2px solid var(--ink); border-radius: 14px; padding: 10px 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .trumpval { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.3rem; }
+  .trumpval .suit { width: 2rem; height: 2rem; }
+  .trumpval .sub { font-family: var(--font-body); font-weight: 400; }
+
+  /* stats */
+  .scard { border-top: 1px solid var(--line); padding: 12px 0; }
+  .scard .bname { margin-bottom: 4px; }
+  .sline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0; font-size: 0.92rem; }
+  .sline span { color: var(--muted); }
+  .sline b { text-align: right; overflow-wrap: anywhere; }
+
+  /* bidding boxes */
+  .bboxes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .bbox { --c: var(--t1); border: 2px solid color-mix(in srgb, var(--c) 35%, var(--line)); border-radius: 16px; padding: 10px 14px; background: var(--surface); min-width: 0; }
+  .bbox.two { --c: var(--t2); }
+  .bbox.on { border-color: var(--c); box-shadow: 0 0 0 4px var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+  .bbox.won { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+  .bname { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; overflow-wrap: anywhere; }
+  .bpick { font-weight: 700; font-size: 1.1rem; color: var(--c); }
+  .bidbtns { margin-top: 8px; gap: 6px; }
+  .bidbtns .segbtn { min-width: 52px; --c: var(--ink); }
+  .wide .bboxes { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 18px; }
+  .wide .bbox { padding: 18px; text-align: center; }
+  .wide .bbox .tag { font-size: clamp(1rem, 3vmin, 2rem); }
+  .wide .bname { font-size: clamp(2rem, 7vmin, 5rem); }
+  .wide .bpick { font-size: clamp(2rem, 8vmin, 5.5rem); }
+  .wide .bscore { text-align: center; }
+  .wide .bscore .score { font-size: clamp(4rem, 16vmin, 11rem); }
+  .wide .bscore .bagtxt { font-size: clamp(1rem, 2.8vmin, 1.8rem); }
+
+  /* card table look for the live display */
+  body:has(.wrap.wide) { background: #0e4a33; min-height: 100vh; }
+  .wrap.wide { --surface: #fbf6e8; --ink: #14201a; --muted: #4a574f; --line: #ddd5bd; --bg: #fbf6e8; --t1: #14503a; --t2: #9c2f1c; --on-accent: #ffffff; --red: #c0392b; color: #ffffff; }
+  .wide .top h1, .wide .top .sub { color: #ffffff; }
+  .wide .top .logo { background: #fbf6e8; color: #14201a; }
+  .wide .top .logo .lred { color: #c0392b; }
+  .wide .top .btn.ghost { color: #ffffff; border-color: rgba(255, 255, 255, 0.5); }
+  .wide .panel, .wide .team, .wide .bbox { color: var(--ink); }
+  .wide .team { background: #fbf6e8; border: 0; border-top: 18px solid var(--c); border-radius: 28px; text-align: center; }
+  .wide .dscore { justify-content: center; }
+  .wide .dteam .score, .wide .bscore .score { color: #14201a; }
+  .wide .team.winner { outline: 8px solid #ffd23f; outline-offset: 8px; }
+  .wide .banner.win { border: 3px solid #ffd23f; }
+  .wide .panel.dbidp { background: #fbf6e8; border: 0; border-top: 14px solid var(--c); }
+  .wide .bbox { background: #fbf6e8; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 26vmin; }
+  .wide .bbox.on { background: #ffd23f; box-shadow: 0 0 0 8px #ffffff; }
+  .wide .bbox.on .bpick, .wide .bbox.on .tag { color: #14201a; }
+  .wide .bboxes:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wide .bboxes:has(> :nth-child(4):last-child) .bname { font-size: clamp(1.6rem, 5.5vmin, 3.8rem); }
+  /* live display on a phone */
+  @media (max-width: 599px) {
+    .wide .bboxes, .wide .bboxes:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .wide .dgrid { gap: 10px; }
+    .wide .team { padding-inline: 8px; }
+  }
+
+  /* bigger live display: fills the screen, readable across the table */
+  .wrap.wide { max-width: none; gap: 14px; }
+  .wide .dmode { font-size: clamp(2rem, 6vmin, 4.5rem); margin: 0; }
+  .wide .dhand { font-size: clamp(1.1rem, 3vmin, 2rem); text-align: center; }
+  .wide .dteam .tag { font-size: clamp(1.3rem, 4vmin, 2.8rem); }
+  .wide .dteam .score { font-size: clamp(5rem, 22vmin, 15rem); }
+  body:has(.wrap.wide) { padding-block: 8px; }
+  .wide .panel { padding: 10px 18px; }
+  .wide .team { padding: 10px 16px; }
+  .wide .dplayers { margin-top: 4px; }
+  .wide .dteam .winmark { margin-top: 8px; padding: 6px; }
+  .wide .lasthand b { font-size: clamp(2.2rem, 9vmin, 6rem); }
+  .wide .lasthand small { font-size: clamp(0.8rem, 2.2vmin, 1.4rem); }
+  .wide .dteam .dp { font-size: clamp(1.5rem, 4.5vmin, 3.2rem); font-weight: 600; padding: 6px 0; }
+  .wide .dteam .winmark { font-size: clamp(2rem, 7vmin, 4.5rem); }
+  .wide .dbidp h2 { font-size: clamp(0.9rem, 2.6vmin, 1.7rem); }
+  .wide .dbidp .tag { font-size: clamp(1rem, 3vmin, 2rem); }
+  .wide .bigname { font-size: clamp(2.2rem, 9vmin, 6rem); }
+  .wide .bignum { font-size: clamp(3.5rem, 13vmin, 9rem); }
+  .wide .trumpbig { font-size: clamp(2rem, 7vmin, 4.5rem); }
+  .wide .trumpbig .suit { width: clamp(3rem, 11vmin, 7rem); height: clamp(3rem, 11vmin, 7rem); }
+  .wide .dwait { font-size: clamp(1.8rem, 6vmin, 4rem); }
+  .wide .banner.win { font-size: clamp(1.4rem, 4.5vmin, 3rem); }
+</style>
+
+<style>#authbar{max-width:760px;margin:28px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px}#authbar a{color:var(--muted)}#authbar button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px}body:has(.wrap.wide) #authbar{display:none}</style>
+<div class="wrap" id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="kremer.js"></script>
+<script>
+/* SCORING START */
+var TARGET = 15;
+var MOON = 15; /* shoot the moon: stored as a bid of 15 */
+function sgn(n) { return n >= 0 ? '+' + n : '−' + Math.abs(n); }
+/* seats run clockwise: 0 = Us A, 1 = Them A, 2 = Us B, 3 = Them B. Partners sit across (0+2, 1+3). Team of a seat = seat % 2. */
+function handResult(points, h) {
+  var pts = [0, 0], won = [[], []];
+  function give(t, label) { if (t === 0 || t === 1) { pts[t]++; won[t].push(label); } }
+  if (h.pts) { pts = [h.pts[0], h.pts[1]]; }
+  else {
+    give(h.high, 'High'); give(h.low, 'Low'); give(h.jack, 'Jack');
+    if (points === 5) give(h.offjack, 'Off jack');
+    var g = h.game || [0, 0];
+    if (g[0] > g[1]) give(0, 'Game'); else if (g[1] > g[0]) give(1, 'Game');
+  }
+  var bt = h.bidder % 2, delta = [pts[0], pts[1]], moon = h.bid === MOON;
+  /* a moon is made when the other team gets nothing (a jack may not have been dealt) */
+  var made = moon ? pts[1 - bt] === 0 && pts[bt] >= 2 : pts[bt] >= h.bid;
+  if (!made) delta[bt] = -h.bid;
+  else if (moon) delta[bt] = MOON;
+  return { pts: pts, won: won, delta: delta, bidTeam: bt, made: made };
+}
+function winnerOf(score, bidTeam) {
+  var a = score[0] >= TARGET, b = score[1] >= TARGET;
+  if (!a && !b) return null;
+  if (a && !b) return 0;
+  if (b && !a) return 1;
+  return score[0] > score[1] ? 0 : score[1] > score[0] ? 1 : bidTeam;
+}
+function compute(s) {
+  var score = [0, 0], rows = [];
+  s.hands.forEach(function (h) {
+    var r = handResult(s.points, h);
+    score[0] += r.delta[0]; score[1] += r.delta[1];
+    rows.push({ h: h, res: r, score: score.slice() });
+  });
+  var bt = rows.length ? rows[rows.length - 1].res.bidTeam : 0;
+  return { score: score, rows: rows, winner: rows.length ? winnerOf(score, bt) : null };
+}
+/* SCORING END */
+
+/* SUITS START */
+var SUIT_PATH = {
+  S: '<path d="M5 .5C5 .5 1 3.8 1 6.2 1 7.6 2.1 8.4 3.2 8.4 3.8 8.4 4.4 8.1 4.7 7.6 4.6 8.6 4.2 9.2 3.3 9.8V10H6.7V9.8C5.8 9.2 5.4 8.6 5.3 7.6 5.6 8.1 6.2 8.4 6.8 8.4 7.9 8.4 9 7.6 9 6.2 9 3.8 5 .5 5 .5Z"/>',
+  H: '<path d="M5 9.4C5 9.4 .6 6.2 .6 3.2 .6 1.7 1.7 .8 3 .8 3.9 .8 4.6 1.2 5 2 5.4 1.2 6.1 .8 7 .8 8.3 .8 9.4 1.7 9.4 3.2 9.4 6.2 5 9.4 5 9.4Z"/>',
+  D: '<path d="M5 .3L8.4 5 5 9.7 1.6 5Z"/>',
+  C: '<circle cx="5" cy="2.9" r="2.3"/><circle cx="2.6" cy="6.1" r="2.3"/><circle cx="7.4" cy="6.1" r="2.3"/><path d="M4.6 6V7.7C4.6 8.7 4.2 9.3 3.3 9.8V10H6.7V9.8C5.8 9.3 5.4 8.7 5.4 7.7V6Z"/>'
+};
+var SUIT_NAME = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+var SUIT_ORDER = ['S', 'H', 'D', 'C'];
+function isSuit(k) { return typeof k === 'string' && SUIT_PATH.hasOwnProperty(k); }
+function suitSvg(k, extra) {
+  return '<svg class="suit' + (k === 'H' || k === 'D' ? ' red' : '') + (extra || '') + '" viewBox="0 0 10 10" aria-hidden="true">' + SUIT_PATH[k] + '</svg>';
+}
+function offSuit(k) { return { S: 'C', C: 'S', H: 'D', D: 'H' }[k]; }
+/* SUITS END */
+
+/* CODEC START */
+function encodeGame(s) {
+  return 'PITCH1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ names: s.names, points: s.points, startDealer: s.startDealer || 0, hands: s.hands }))));
+}
+function decodeGame(txt) {
+  txt = String(txt).trim();
+  if (txt.indexOf('PITCH1:') !== 0) return null;
+  var o;
+  try { o = JSON.parse(decodeURIComponent(escape(atob(txt.slice(7))))); } catch (e) { return null; }
+  if (!o || !Array.isArray(o.names) || (o.names.length !== 4 && o.names.length !== 6) || (o.points !== 4 && o.points !== 5) || !Array.isArray(o.hands)) return null;
+  function okInt(n, lo, hi) { return typeof n === 'number' && n % 1 === 0 && n >= lo && n <= hi; }
+  function okTeam(v) { return v === 0 || v === 1; }
+  var names = o.names.map(function (n) { return String(n).slice(0, 20); });
+  var hands = [];
+  for (var i = 0; i < o.hands.length; i++) {
+    var h = o.hands[i];
+    if (!h || !okInt(h.bidder, 0, names.length - 1) || !(okInt(h.bid, 1, o.points) || h.bid === MOON)) return null;
+    if (!(h.trump == null || isSuit(h.trump))) return null;
+    if (Array.isArray(h.pts)) {
+      if (h.pts.length !== 2 || !okInt(h.pts[0], 0, o.points) || !okInt(h.pts[1], 0, o.points) || h.pts[0] + h.pts[1] > o.points) return null;
+      hands.push({ bidder: h.bidder, bid: h.bid, trump: h.trump == null ? null : h.trump, pts: [h.pts[0], h.pts[1]] });
+      continue;
+    }
+    if (!okTeam(h.high) || !okTeam(h.low)) return null;
+    if (!(h.jack == null || okTeam(h.jack)) || !(h.offjack == null || okTeam(h.offjack))) return null;
+    if (!Array.isArray(h.game) || h.game.length !== 2 || !okInt(h.game[0], 0, 999) || !okInt(h.game[1], 0, 999)) return null;
+    hands.push({ bidder: h.bidder, bid: h.bid, trump: h.trump == null ? null : h.trump, high: h.high, low: h.low,
+      jack: h.jack == null ? null : h.jack, offjack: h.offjack == null ? null : h.offjack, game: [h.game[0], h.game[1]] });
+  }
+  var sd = o.startDealer;
+  return { names: names, points: o.points, startDealer: typeof sd === 'number' && sd % 1 === 0 && sd >= 0 && sd < names.length ? sd : 0, hands: hands };
+}
+/* CODEC END */
+
+var KEY = 'pitch-scorekeeper-v1';
+var store = { games: [], currentId: null };
+var state = null, draft = null, confirmDel = null, setupPlayers = 4, setupPoints = 4, setupDealer = 0, view = 'list', showCode = false;
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function cur() { for (var i = 0; i < store.games.length; i++) if (store.games[i].id === store.currentId) return store.games[i]; return null; }
+function newDraft() { return { bidder: null, bid: null, trump: null, pts: [null, null], bids: [null, null, null, null, null, null] }; }
+/* bidding goes once around, starting left of the dealer. Each bid must beat the one before it. */
+function auction(s, bids) {
+  var n = s.names.length, dealer = dealerOf(s, s.hands.length), order = [], high = null, who = null, turn = null;
+  for (var k = 1; k <= n; k++) order.push((dealer + k) % n);
+  for (var i = 0; i < n; i++) {
+    var v = bids ? bids[order[i]] : null;
+    if (v === null || v === undefined) { turn = order[i]; break; }
+    if (typeof v === 'number') { high = v; who = order[i]; if (v === MOON) break; }
+  }
+  return { order: order, dealer: dealer, high: high, who: who, turn: turn };
+}
+function pickText(v) { return v === 'pass' ? 'Pass' : v === MOON ? 'Moon' : String(v); }
+/* one box per player, in bidding order. controls(seat) adds buttons under the player whose turn it is. */
+function bidBoxes(s, bids, winner, controls) {
+  var a = auction(s, bids), done = winner !== null;
+  var h = '<div class="bboxes" style="--cols:' + (s.names.length === 6 ? 3 : 2) + '">';
+  a.order.forEach(function (p) {
+    var v = bids ? bids[p] : null, has = v !== null && v !== undefined, on = !done && a.turn === p;
+    h += '<div class="bbox' + (p % 2 ? ' two' : '') + (on ? ' on' : '') + (done && winner === p ? ' won' : '') + '">' +
+      '<div class="tag">' + (p % 2 ? 'Them' : 'Us') + (p === a.dealer ? ' · Dealer' : '') + '</div>' +
+      '<div class="bname">' + esc(s.names[p]) + '</div>' +
+      '<div class="bpick">' + (has ? pickText(v) : on ? 'Their turn' : done && winner === p ? 'Won the bid' : '–') + '</div>' +
+      (on && controls ? controls(p, a) : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function normDraft(x) {
+  var n = newDraft();
+  if (!x) return n;
+  if (typeof x.bidder === 'number' && x.bidder >= 0 && x.bidder < 6) n.bidder = x.bidder;
+  if (typeof x.bid === 'number') n.bid = x.bid;
+  if (isSuit(x.trump)) n.trump = x.trump;
+  if (Array.isArray(x.bids)) n.bids = n.bids.map(function (z, i) { var v = x.bids[i]; return v === 'pass' || typeof v === 'number' ? v : null; });
+  if (Array.isArray(x.pts)) n.pts = [typeof x.pts[0] === 'number' ? x.pts[0] : null, typeof x.pts[1] === 'number' ? x.pts[1] : null];
+  return n;
+}
+function save() {
+  var g = cur();
+  if (g) { g.updated = Date.now(); g.draft = draft; }
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  pushGames();
+  pushLive();
+}
+(function boot() {
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.games)) store = s; } catch (e) {}
+  store.currentId = null; view = 'menu';
+})();
+
+/* LIVE START: the phone writes one shared doc, the iPad display reads it. Only works on the Claude-hosted page. */
+var role = 'controller', liveDb = null, liveDoc = null, liveStatus = '', liveBusy = false, livePending = false, liveTimer = null;
+var displayData = null, displayStatus = 'connecting', unsubDisp = null, wakeLock = null, dispInit = false, dispWinner = null;
+try { if (localStorage.getItem('pitch-role') === 'display') { role = 'display'; view = 'display'; } } catch (e) {}
+function liveText() { return liveStatus === 'on' ? ' · display synced' : liveStatus === 'error' ? ' · display unreachable' : ''; }
+function setLiveStatus(s) { liveStatus = s; var el = document.getElementById('livechip'); if (el) el.textContent = liveText(); }
+function pushLive() { if (!liveDoc || role === 'display') return; clearTimeout(liveTimer); liveTimer = setTimeout(flushLive, 200); }
+function flushLive() {
+  if (!liveDoc || role === 'display') return;
+  if (liveBusy) { livePending = true; return; }
+  liveBusy = true; livePending = false;
+  var body = (view === 'game' && state && draft)
+    ? { mode: 'game', state: { names: state.names, points: state.points, startDealer: state.startDealer || 0, hands: state.hands }, draft: { bidder: draft.bidder, bid: draft.bid, trump: draft.trump, bids: draft.bids } }
+    : { mode: 'idle' };
+  body.updated = Date.now();
+  liveDoc.set(body).then(function () { setLiveStatus('on'); }, function () { setLiveStatus('error'); })
+    .then(function () { liveBusy = false; if (livePending) flushLive(); });
+}
+/* BACKUP START: every saved game is also kept in the signed-in person's private space in the page database */
+var syncCol = null, syncStarted = false, syncReady = false, syncSent = {}, syncChain = Promise.resolve(), syncState = '', syncWaiting = 0, syncFailed = false;
+function syncText() {
+  return { on: 'Games saved online', saving: 'Saving online…', error: 'Latest changes are not backed up. Check your connection.',
+    off: 'Not backed up. Games are only on this device right now.' }[syncState] || 'Connecting to your saved games…';
+}
+function setSync(s) { syncState = s; var el = document.getElementById('savechip'); if (el) el.textContent = syncText(); }
+function addSaveChip() {
+  if (view === 'display' || viewer) return;
+  var p = document.createElement('p'); p.className = 'note'; p.id = 'savechip'; p.textContent = syncText(); app.appendChild(p);
+}
+function gameRecord(g) { return { id: g.id, updated: g.updated, data: JSON.stringify(g) }; }
+function sendRecord(rec) {
+  var sig = JSON.stringify(rec);
+  if (syncSent[rec.id] === sig) return;
+  syncSent[rec.id] = sig; syncWaiting++; setSync('saving');
+  syncChain = syncChain.then(function () { return syncCol.doc(rec.id).set(rec); })
+    .then(function () {}, function () { delete syncSent[rec.id]; syncFailed = true; })
+    .then(function () { if (--syncWaiting === 0) { setSync(syncFailed ? 'error' : 'on'); syncFailed = false; } });
+}
+function pushGames() {
+  if (!syncReady) return;
+  pushShared();
+  store.games.forEach(function (g) { sendRecord(gameRecord(g)); });
+  var gone = store.deleted || {};
+  Object.keys(gone).forEach(function (id) { sendRecord({ id: id, updated: gone[id], deleted: true }); });
+}
+/* newest copy of each game wins; returns true if anything on this device changed */
+function mergeGames(records) {
+  var changed = false;
+  records.forEach(function (r) {
+    if (!r || typeof r.id !== 'string') return;
+    var at = -1;
+    for (var i = 0; i < store.games.length; i++) if (store.games[i].id === r.id) at = i;
+    if (r.deleted) {
+      syncSent[r.id] = JSON.stringify({ id: r.id, updated: r.updated, deleted: true });
+      if (at >= 0 && store.games[at].updated <= r.updated) { store.games.splice(at, 1); changed = true; }
+      return;
+    }
+    if (store.deleted && store.deleted[r.id]) return;
+    var g; try { g = JSON.parse(r.data); } catch (e) { return; }
+    if (!g || g.id !== r.id || !g.state) return;
+    syncSent[r.id] = JSON.stringify(gameRecord(g));
+    if (at < 0) { store.games.push(g); changed = true; }
+    else if (g.updated > store.games[at].updated) { store.games[at] = g; changed = true; }
+  });
+  return changed;
+}
+function setupIsBlank() {
+  return Array.prototype.every.call(app.querySelectorAll('input[type="text"]'), function (i) { return !i.value; });
+}
+function afterMerge(before) {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  if (view === 'display') return;
+  if (view === 'game') {
+    var g = cur();
+    if (g === before) return;
+    if (g) openSynced(g); else { store.currentId = null; state = null; draft = null; view = 'list'; }
+  } else if (view === 'setup') return;
+  render();
+}
+/* SHARING: the owner keeps a read-only copy of the games that people the sheet is shared with can see */
+var viewer = false, syncShared = null, sharedSent = {}, sharedChain = Promise.resolve();
+function pushShared() {
+  if (!syncShared) return;
+  var gone = store.deleted || {};
+  var records = store.games.map(gameRecord).concat(Object.keys(gone).map(function (id) { return { id: id, updated: gone[id], deleted: true }; }));
+  records.forEach(function (rec) {
+    var sig = JSON.stringify(rec);
+    if (sharedSent[rec.id] === sig) return;
+    sharedSent[rec.id] = sig;
+    sharedChain = sharedChain.then(function () { return syncShared.doc(rec.id).set(rec); })
+      .then(function () {}, function () { delete sharedSent[rec.id]; setSync('error'); });
+  });
+}
+/* anyone who is not the owner only watches: live game and stats */
+function startViewing(db) {
+  viewer = true; store = { games: [], currentId: null }; state = null; draft = null;
+  if (view !== 'display') view = 'menu';
+  render();
+  db.collection('shared').onSnapshot(function (snap) {
+    var games = [];
+    snap.docs.forEach(function (d) {
+      var r = d.data();
+      if (!r || r.deleted) return;
+      try { var g = JSON.parse(r.data); if (g && g.state) games.push(g); } catch (e) {}
+    });
+    store.games = games;
+    if (view === 'menu' || view === 'stats') render();
+  }, function () {});
+}
+function initSync(db) {
+  if (syncStarted) return;
+  syncStarted = true;
+  function off() { setSync('off'); }
+  if (!db) { off(); return; }
+  try {
+    window.claude.use('user').then(function (user) {
+      if (!user) { off(); return null; }
+      return user.isOwner().then(function (mine) {
+        if (!mine) { startViewing(db); return null; }
+        return user.id().then(function (id) { if (!id) off(); return id; });
+      });
+    }).then(function (id) {
+      if (!id) return;
+      syncShared = db.collection('shared');
+      syncCol = db.collection('data/users/' + id);
+      syncCol.onSnapshot(function (snap) {
+        var before = cur();
+        if (mergeGames(snap.docs.map(function (d) { return d.data(); }))) afterMerge(before);
+        if (!snap.metadata.fromCache) {
+          syncReady = true; pushGames();
+          if (!syncWaiting) setSync('on');
+        }
+      }, function () { setSync('error'); });
+    }).catch(off);
+  } catch (e) { off(); }
+}
+/* BACKUP END */
+function openSynced(g) { state = g.state; draft = normDraft(g.draft); g.draft = draft; }
+function liveReady(db) {
+  liveDb = db; liveDoc = db ? db.doc('live/current') : null;
+  initSync(db);
+  if (!db) return;
+  if (view === 'display') startDisplay();
+  render();
+  if (role === 'controller' && view === 'game') pushLive();
+}
+(function initLive() {
+  var p = null;
+  try { if (window.claude && window.claude.use) p = window.claude.use('db'); } catch (e) { p = null; }
+  if (p && p.then) p.then(function (db) { liveReady(db); }, function () {});
+})();
+function startDisplay() {
+  if (!liveDoc || unsubDisp) return;
+  displayStatus = 'connecting';
+  var timer = setTimeout(function () { if (displayStatus === 'connecting') { displayStatus = 'slow'; if (view === 'display') render(); } }, 10000);
+  unsubDisp = liveDoc.onSnapshot(function (snap) {
+    displayData = snap.exists ? snap.data() : null;
+    displayStatus = snap.metadata.fromCache ? 'cached' : 'live';
+    if (!snap.metadata.fromCache) {
+      clearTimeout(timer);
+      var wnr = displayWinner(displayData);
+      if (dispInit && dispWinner === null && (wnr === 0 || wnr === 1)) celebrate(wnr);
+      dispInit = true; dispWinner = wnr;
+    }
+    if (view === 'display') render();
+  }, function () {
+    clearTimeout(timer); displayStatus = 'error'; unsubDisp = null;
+    if (view === 'display') render();
+  });
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }, function () {}); } catch (e) {}
+}
+function stopDisplay() {
+  if (unsubDisp) { unsubDisp(); unsubDisp = null; }
+  dispInit = false; dispWinner = null;
+  try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+}
+/* LIVE END */
+
+function brand() {
+  var logo = '<svg viewBox="0 0 22 22">' +
+    '<g transform="translate(.5 .5)">' + SUIT_PATH.S + '</g><g class="lred" transform="translate(11.5 .5)">' + SUIT_PATH.H + '</g>' +
+    '<g transform="translate(.5 11.5)">' + SUIT_PATH.C + '</g><g class="lred" transform="translate(11.5 11.5)">' + SUIT_PATH.D + '</g></svg>';
+  return '<div class="brand"><span class="logo" aria-hidden="true">' + logo + '</span>' +
+    '<div><h1>Kremer Pitch</h1><span class="sub">Scoresheet</span></div></div>';
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var app = document.getElementById('app');
+function teamNames(s, t) { return s.names.filter(function (n, i) { return i % 2 === t; }); }
+function tn(s, t) { return teamNames(s, t).join(' & '); }
+/* deal passes clockwise, one seat per hand */
+function dealerOf(s, i) { return ((s.startDealer || 0) + i) % s.names.length; }
+function startGame(names, points, dealer) {
+  var ns = { names: names, points: points, startDealer: dealer || 0, hands: [] };
+  var g = { id: uid(), created: Date.now(), updated: Date.now(), state: ns, draft: newDraft() };
+  store.games.unshift(g); store.currentId = g.id;
+  state = ns; draft = g.draft; view = 'game'; showCode = false; confirmDel = null;
+  stopConfetti(); save(); render(); window.scrollTo(0, 0);
+}
+function dateTxt(ts) { try { return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
+function draftFromHand(h, points) {
+  return { bidder: h.bidder, bid: h.bid, trump: h.trump || null, pts: handResult(points, h).pts, bids: newDraft().bids };
+}
+
+function renderSetup() {
+  app.innerHTML =
+    '<div class="top">' + brand() + '</div>' +
+    '<div class="panel"><h2>New game</h2><div class="setupmode" id="counts" style="margin-bottom:12px">' +
+    '<button type="button" class="modebtn" data-c="4"><b>4 players</b><small>2 on 2</small></button>' +
+    '<button type="button" class="modebtn" data-c="6"><b>6 players</b><small>3 on 3</small></button></div><div class="setup">' +
+    '<div><b style="color:var(--t1)">Us</b>' +
+    '<label for="n0">Player A</label><input type="text" id="n0" maxlength="20" autocomplete="off">' +
+    '<label for="n2">Player B</label><input type="text" id="n2" maxlength="20" autocomplete="off">' +
+    '<div class="third"><label for="n4">Player C</label><input type="text" id="n4" maxlength="20" autocomplete="off"></div></div>' +
+    '<div><b style="color:var(--t2)">Them</b>' +
+    '<label for="n1">Player A</label><input type="text" id="n1" maxlength="20" autocomplete="off">' +
+    '<label for="n3">Player B</label><input type="text" id="n3" maxlength="20" autocomplete="off">' +
+    '<div class="third"><label for="n5">Player C</label><input type="text" id="n5" maxlength="20" autocomplete="off"></div></div>' +
+    '</div>' +
+    '<p class="note" style="margin-top:14px">Seating goes clockwise, alternating teams: Us A, Them A, Us B, Them B (then Us C, Them C with 6).</p>' +
+    '<h2 style="margin-top:16px">Which game</h2><div class="setupmode" id="modes">' +
+    '<button type="button" class="modebtn" data-p="4" aria-pressed="false"><b>4 point pitch</b><small>High, Low, Jack, Game</small></button>' +
+    '<button type="button" class="modebtn" data-p="5" aria-pressed="false"><b>5 point pitch</b><small>High, Low, Jack, Off jack, Game</small></button></div>' +
+    '<h2 style="margin-top:16px">Who deals first</h2><select id="dlrSel" aria-label="First dealer"></select>' +
+    '<div class="foot"><span class="count">First to ' + TARGET + ' wins.</span><span class="row">' +
+    '<button class="btn ghost" id="backBtn">Main menu</button>' +
+    '<button class="btn" id="startBtn">Start game</button></span></div></div>';
+  function nm(i) { var v = document.getElementById('n' + i).value.trim(); return v || (['Us A', 'Them A', 'Us B', 'Them B', 'Us C', 'Them C'][i]); }
+  function drawCounts() {
+    app.querySelectorAll('[data-c]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.c === setupPlayers)); });
+    app.querySelectorAll('.third').forEach(function (d) { d.hidden = setupPlayers !== 6; });
+    fillDealer();
+  }
+  function fillDealer() {
+    if (setupDealer >= setupPlayers) setupDealer = 0;
+    var o = '';
+    for (var j = 0; j < setupPlayers; j++) o += '<option value="' + j + '"' + (j === setupDealer ? ' selected' : '') + '>' + esc(nm(j)) + '</option>';
+    document.getElementById('dlrSel').innerHTML = o;
+  }
+  app.querySelectorAll('.setup input').forEach(function (i) { i.addEventListener('input', fillDealer); });
+  document.getElementById('dlrSel').addEventListener('change', function (e) { setupDealer = +e.target.value; });
+  drawCounts();
+  document.getElementById('counts').addEventListener('click', function (e) {
+    var b = e.target.closest('.modebtn'); if (!b) return;
+    setupPlayers = +b.dataset.c; drawCounts();
+  });
+  function drawModes() {
+    app.querySelectorAll('[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.p === setupPoints)); });
+  }
+  drawModes();
+  document.getElementById('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('.modebtn'); if (!b) return;
+    setupPoints = +b.dataset.p; drawModes();
+  });
+  var backBtn = document.getElementById('backBtn');
+  if (backBtn) backBtn.addEventListener('click', function () { view = 'menu'; render(); });
+  document.getElementById('startBtn').addEventListener('click', function () {
+    var names = [];
+    for (var i = 0; i < setupPlayers; i++) names.push(nm(i));
+    startGame(names, setupPoints, setupDealer);
+  });
+}
+
+function renderGame() {
+  var c = compute(state), over = c.winner !== null, P = state.points;
+  var h = '<div class="top">' + brand() + '<span class="sub">Hand ' + (state.hands.length + (over ? 0 : 1)) + (over ? ' played' : '') + ' · ' + P + ' point<span id="livechip">' + liveText() + '</span></span></div>';
+  if (over) h += winBanner(state, c);
+
+  h += '<div class="board">';
+  var last = c.rows.length ? c.rows[c.rows.length - 1].res : null;
+  [0, 1].forEach(function (t) {
+    var note = last ? 'Last hand ' + sgn(last.delta[t]) + (last.bidTeam === t && !last.made ? ' (set)' : '') : 'First to ' + TARGET + ' wins';
+    h += '<div class="team ' + (t ? 'two' : '') + (c.winner === t ? ' winner' : '') + '"><div class="tag">' + (t ? 'Them' : 'Us') + (c.winner === t ? ' · Winner' : '') + '</div>' +
+      '<div class="name">' + esc(tn(state, t)) + '</div><div class="num score">' + c.score[t] + '</div>' +
+      '<div class="bagtxt">' + esc(note) + '</div>' + (c.winner === t ? '<div class="winmark">WINNER!</div>' : '') + '</div>';
+  });
+  h += '</div>';
+
+  if (!over) {
+    h += '<div class="panel"><h2>Hand ' + (state.hands.length + 1) + ' · The bid</h2>' +
+      '<p class="dealline" style="margin:0 0 12px"><b>' + esc(state.names[dealerOf(state, state.hands.length)]) + '</b> deals. <b>' + esc(state.names[dealerOf(state, state.hands.length + 1)]) + '</b> bids first.</p>' +
+      '<div id="bidbox"></div>' +
+      '<div id="afterbid" style="margin-top:14px"><label>Trump suit (pick it once it is called)</label><div id="trumpbox"></div>' +
+      (P === 5 ? '<p class="note" id="offhint" style="margin-top:10px"></p>' : '') + '</div></div>';
+
+    h += '<div class="panel" id="results"><h2>Hand ' + (state.hands.length + 1) + ' · Results</h2>' +
+      '<p class="note">How many points did each team get this hand?</p>';
+    [0, 1].forEach(function (t) {
+      h += '<div class="resrow"><div class="rlabel" style="color:var(--' + (t ? 't2' : 't1') + ')">' + (t ? 'Them' : 'Us') + '<span class="sub">' + esc(tn(state, t)) + '</span></div><div class="seg nums" data-team="' + t + '">';
+      for (var n = 0; n <= P; n++) h += '<button type="button" class="segbtn ' + (t ? 'them' : 'us') + '" data-n="' + n + '" aria-pressed="false">' + n + '</button>';
+      h += '</div></div>';
+    });
+    h += '<p class="note" id="ptsnote" style="margin-top:8px"></p>' +
+      '<div class="twocol" style="margin-top:14px"><div class="preview" id="prev0"></div><div class="preview" id="prev1"></div></div>' +
+      '<div class="foot"><span class="count" id="count"></span><button class="btn" id="addBtn" disabled>Score hand</button></div></div>';
+  }
+
+  h += '<div class="panel"><h2>Score sheet</h2>';
+  if (!state.hands.length) h += '<p class="empty">No hands yet. Enter the bid and the results above.</p>';
+  else {
+    h += '<div class="scroll"><table><thead><tr><th>#</th><th>Bid</th>' +
+      '<th class="t1">Us got</th><th class="t1">Us pts</th><th class="t1">Us total</th>' +
+      '<th class="t2">Them got</th><th class="t2">Them pts</th><th class="t2">Them total</th></tr></thead><tbody>';
+    c.rows.forEach(function (r, i) {
+      var bt = r.res.bidTeam;
+      h += '<tr><td>' + (i + 1) + '</td><td><span style="color:var(--' + (bt ? 't2' : 't1') + ');font-weight:600">' + esc(state.names[r.h.bidder]) + '</span> ' + (r.h.bid === MOON ? 'Moon' : r.h.bid) +
+        (r.h.trump && isSuit(r.h.trump) ? ' ' + suitSvg(r.h.trump, ' tiny') : '') + (r.res.made ? '' : ' <span class="neg">set</span>') + '</td>';
+      [0, 1].forEach(function (t) {
+        var cls = t ? 't2' : 't1';
+        h += '<td class="' + cls + '">' + r.res.pts[t] + '</td>' +
+          '<td class="' + cls + (r.res.delta[t] < 0 ? ' neg' : '') + '">' + sgn(r.res.delta[t]) + '</td>' +
+          '<td class="' + cls + ' tot' + (r.score[t] < 0 ? ' neg' : '') + '">' + r.score[t] + '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '</div>';
+
+  h += '<div class="row"><button class="btn' + (over ? '' : ' ghost') + '" id="rematchBtn">New game, same teams</button>';
+  if (state.hands.length) h += '<button class="btn ghost" id="undoBtn">Undo last hand</button>';
+  h += '<button class="btn ghost" id="listBtn">Main menu</button>' +
+    (liveDoc ? '<button class="btn ghost" id="syncBtn">Sync display</button>' : '') +
+    '<button class="btn ghost" id="codeBtn">' + (showCode ? 'Hide code' : 'Share code') + '</button></div>';
+  if (showCode) h += '<div class="panel"><h2>Game code</h2>' +
+    '<p class="note">Copy this code, then paste it into Import on another phone to continue this game there. It is a copy as of now. Hands added later do not sync.</p>' +
+    '<textarea id="codeBox" readonly rows="4" aria-label="Game code"></textarea>' +
+    '<div class="row" style="margin-top:10px"><button class="btn" id="copyBtn">Copy code</button><span class="count" id="copyMsg"></span></div></div>';
+
+  app.innerHTML = h;
+  wireParty();
+  wireGame(over);
+}
+
+function wireGame(over) {
+  function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  on('rematchBtn', function () { startGame(state.names.slice(), state.points, dealerOf(state, state.hands.length)); });
+  on('undoBtn', function () {
+    var lastHand = state.hands.pop();
+    draft = draftFromHand(lastHand, state.points);
+    save(); render(); window.scrollTo(0, 0);
+  });
+  on('listBtn', function () { store.currentId = null; state = null; draft = null; showCode = false; view = 'menu'; save(); render(); window.scrollTo(0, 0); });
+  on('codeBtn', function () { showCode = !showCode; render(); });
+  on('syncBtn', function () { clearTimeout(liveTimer); flushLive(); });
+  var codeBox = document.getElementById('codeBox');
+  if (codeBox) codeBox.value = encodeGame(state);
+  on('copyBtn', function () {
+    var m = document.getElementById('copyMsg');
+    codeBox.focus(); codeBox.select();
+    function done(ok) { m.textContent = ok ? 'Copied' : 'Press and hold the highlighted code to copy it'; }
+    try { navigator.clipboard.writeText(codeBox.value).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  if (over) return;
+
+  var P = state.points, c = compute(state), trumpEdit = false;
+  function bidButtons(p, a) {
+    function btn(v, label, off) { return '<button type="button" class="segbtn" data-bid="' + v + '"' + (off ? ' disabled' : '') + '>' + label + '</button>'; }
+    var h = '<div class="seg bidbtns">' + btn('pass', 'Pass', p === a.dealer && a.high === null);
+    for (var v = 1; v <= P; v++) h += btn(v, v, a.high !== null ? v <= a.high : p === a.dealer && v < 2);
+    h += btn(MOON, 'Shoot the moon', false) + '</div>';
+    if (p === a.dealer && a.high === null) h += '<p class="note">Everyone passed, so the dealer has to take it for at least 2.</p>';
+    return h;
+  }
+  function paintBids() {
+    var done = draft.bidder !== null && draft.bid !== null, box = document.getElementById('bidbox');
+    var any = done || draft.bids.some(function (v) { return v !== null; });
+    box.innerHTML = bidBoxes(state, draft.bids, done ? draft.bidder : null, bidButtons) +
+      (done ? '<p class="dealline"><b>' + esc(state.names[draft.bidder]) + '</b> won the bid: ' + (draft.bid === MOON ? 'shooting the moon' : draft.bid) + '.</p>' : '') +
+      (any ? '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="bidUndo">Undo last bid</button></div>' : '');
+    document.getElementById('afterbid').hidden = !done;
+    document.getElementById('results').hidden = !done;
+    box.querySelectorAll('[data-bid]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var turn = auction(state, draft.bids).turn;
+        if (turn === null) return;
+        draft.bids[turn] = b.dataset.bid === 'pass' ? 'pass' : +b.dataset.bid;
+        var a = auction(state, draft.bids);
+        /* everyone else passed: the dealer is stuck with it for 2 */
+        if (a.turn === a.dealer && a.high === null) { draft.bids[a.dealer] = 2; a = auction(state, draft.bids); }
+        if (a.turn === null) { draft.bidder = a.who; draft.bid = a.high; }
+        commit();
+      });
+    });
+    var u = document.getElementById('bidUndo');
+    if (u) u.addEventListener('click', function () {
+      var order = auction(state, draft.bids).order;
+      for (var i = order.length - 1; i >= 0; i--) if (draft.bids[order[i]] !== null) { draft.bids[order[i]] = null; break; }
+      draft.bidder = null; draft.bid = null;
+      commit();
+    });
+  }
+
+  function toHand() { return { bidder: draft.bidder, bid: draft.bid, trump: draft.trump, pts: [draft.pts[0], draft.pts[1]] }; }
+  function missingList() {
+    var m = [];
+    if (draft.bidder === null) m.push('who won the bid');
+    if (draft.bid === null) m.push('bid amount');
+    if (draft.pts[0] === null) m.push('Us points');
+    if (draft.pts[1] === null) m.push('Them points');
+    return m;
+  }
+  function paintTrump() {
+    var box = document.getElementById('trumpbox'), t = draft.trump, h = '';
+    if (t && !trumpEdit) {
+      h = '<div class="trumplock"><span class="trumpval">' + suitSvg(t) + '<b>' + SUIT_NAME[t] + '</b><span class="sub">trump is set</span></span>' +
+        '<button type="button" class="btn ghost" id="trumpChange">Change trump</button></div>';
+    } else {
+      h = '<div class="suits">';
+      SUIT_ORDER.forEach(function (k) {
+        h += '<button type="button" class="suitbtn" data-suit="' + k + '" aria-pressed="' + (t === k) + '">' + suitSvg(k) + SUIT_NAME[k] + '</button>';
+      });
+      h += '</div>';
+      if (t) h += '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="trumpKeep">Keep ' + SUIT_NAME[t] + '</button></div>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('.suitbtn').forEach(function (b) {
+      b.addEventListener('click', function () { draft.trump = b.dataset.suit; trumpEdit = false; save(); paintTrump(); paint(); });
+    });
+    var ch = document.getElementById('trumpChange'); if (ch) ch.addEventListener('click', function () { trumpEdit = true; paintTrump(); });
+    var kp = document.getElementById('trumpKeep'); if (kp) kp.addEventListener('click', function () { trumpEdit = false; paintTrump(); });
+  }
+  function paint() {
+    paintBids();
+    app.querySelectorAll('.seg').forEach(function (sg) {
+      var t = +sg.dataset.team, other = draft.pts[1 - t];
+      sg.querySelectorAll('.segbtn').forEach(function (b) {
+        var n = +b.dataset.n;
+        b.setAttribute('aria-pressed', String(draft.pts[t] === n));
+        b.disabled = other !== null && n + other > P;
+      });
+    });
+    var oh = document.getElementById('offhint');
+    if (oh) oh.innerHTML = draft.trump ? 'Off jack is the jack of ' + suitSvg(offSuit(draft.trump), ' tiny') + ' ' + SUIT_NAME[offSuit(draft.trump)] + ' (same color as trump).' : 'Pick trump to see which jack is the off jack.';
+    var pn = document.getElementById('ptsnote'), a = draft.pts[0], b2 = draft.pts[1];
+    pn.textContent = 'The two teams can’t add up to more than ' + P + '.' + (a !== null && b2 !== null && a + b2 < 2 ? ' High and Low are always awarded, so a hand adds up to at least 2. Check the points.' : '');
+    var miss = missingList(), cnt = document.getElementById('count'), btn = document.getElementById('addBtn');
+    cnt.textContent = miss.length ? 'Still needed: ' + miss.join(', ') : 'Ready to score';
+    cnt.className = 'count';
+    btn.disabled = miss.length > 0;
+    [0, 1].forEach(function (t) {
+      var el = document.getElementById('prev' + t);
+      if (miss.length) { el.textContent = 'Fill in the bid and the points to see the score.'; return; }
+      var hand = toHand(), r = handResult(P, hand);
+      var s = '<span class="big">' + sgn(r.delta[t]) + ' points</span>, total ' + (c.score[t] + r.delta[t]) + '<ul>' +
+        '<li>' + (t ? 'Them' : 'Us') + ' got ' + r.pts[t] + ' point' + (r.pts[t] === 1 ? '' : 's') + '</li>';
+      if (r.bidTeam === t) s += '<li>' + (hand.bid === MOON ? 'Shoot the moon' : 'Bid ' + hand.bid) + ': ' + (r.made ? 'made' : 'set, −' + hand.bid) + '</li>';
+      el.innerHTML = s + '</ul>';
+    });
+  }
+  function commit() { save(); paint(); }
+
+  app.querySelectorAll('.seg').forEach(function (sg) {
+    var t = +sg.dataset.team;
+    sg.querySelectorAll('.segbtn').forEach(function (b) {
+      b.addEventListener('click', function () { var n = +b.dataset.n; draft.pts[t] = draft.pts[t] === n ? null : n; commit(); });
+    });
+  });
+  paintTrump();
+  paint();
+
+  document.getElementById('addBtn').addEventListener('click', function () {
+    if (missingList().length) return;
+    state.hands.push(toHand());
+    draft = newDraft();
+    save(); render(); window.scrollTo(0, 0);
+    var won = compute(state).winner;
+    if (won === 0 || won === 1) celebrate(won);
+  });
+}
+
+function openGame(id) {
+  store.currentId = id; var g = cur(); if (!g) return;
+  state = g.state; draft = normDraft(g.draft); g.draft = draft; view = 'game'; showCode = false; confirmDel = null;
+  save(); render(); window.scrollTo(0, 0);
+}
+/* STATS START: worked out from the saved games. A team is its set of names, so new line-ups get their own record. */
+function computeStats(games) {
+  var teams = {}, players = {}, matches = {}, finished = 0, hands = 0;
+  function key(n) { return String(n).trim().toLowerCase(); }
+  function rec(map, k, name) {
+    return map[k] || (map[k] = { name: name, games: 0, wins: 0, losses: 0, bids: 0, made: 0, set: 0, total: 0, numbered: 0, best: 0, moons: 0, moonsMade: 0, streak: 0, bestStreak: 0, trumps: {} });
+  }
+  games.slice().sort(function (a, b) { return a.created - b.created; }).forEach(function (g) {
+    var s = g.state, c = compute(s);
+    if (!c.rows.length) return;
+    var side = [0, 1].map(function (t) {
+      var names = teamNames(s, t).slice().sort(function (a, b) { return key(a) < key(b) ? -1 : 1; });
+      var k = JSON.stringify(names.map(key));
+      return { key: k, team: rec(teams, k, names.join(' & ')), players: names.map(function (n) { return rec(players, key(n), n); }) };
+    });
+    c.rows.forEach(function (r) {
+      var h = r.h, who = rec(players, key(s.names[h.bidder]), s.names[h.bidder]);
+      hands++;
+      [who, side[r.res.bidTeam].team].forEach(function (x) {
+        x.bids++;
+        if (r.res.made) x.made++; else x.set++;
+        if (h.bid === MOON) { x.moons++; if (r.res.made) x.moonsMade++; }
+        else { x.total += h.bid; x.numbered++; if (r.res.made && h.bid > x.best) x.best = h.bid; }
+        if (h.trump) x.trumps[h.trump] = (x.trumps[h.trump] || 0) + 1;
+      });
+    });
+    if (c.winner === null) return;
+    finished++;
+    [0, 1].forEach(function (t) {
+      var won = c.winner === t;
+      [side[t].team].concat(side[t].players).forEach(function (x) {
+        x.games++;
+        if (won) { x.wins++; x.streak++; if (x.streak > x.bestStreak) x.bestStreak = x.streak; }
+        else { x.losses++; x.streak = 0; }
+      });
+    });
+    var first = side[0].key < side[1].key ? 0 : 1, mk = side[first].key + side[1 - first].key;
+    var m = matches[mk] || (matches[mk] = { a: side[first].team.name, b: side[1 - first].team.name, aw: 0, bw: 0 });
+    if (c.winner === first) m.aw++; else m.bw++;
+  });
+  function list(map) {
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return b.wins - a.wins || a.losses - b.losses || b.made - a.made || (a.name < b.name ? -1 : 1);
+    });
+  }
+  return { teams: list(teams), players: list(players), matches: Object.keys(matches).map(function (k) { return matches[k]; }), finished: finished, hands: hands };
+}
+function pct(n, d) { return d ? Math.round(100 * n / d) + '%' : '–'; }
+function avgBid(x) { return x.numbered ? (x.total / x.numbered).toFixed(1) : '–'; }
+function many(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+/* the player or team with the highest score(x); ties are all named */
+function leader(items, score, show) {
+  var best = null, names = [], top = null;
+  items.forEach(function (x) {
+    var v = score(x);
+    if (v === null) return;
+    if (best === null || v > best) { best = v; names = [x.name]; top = x; } else if (v === best) names.push(x.name);
+  });
+  return best === null || best <= 0 ? null : { names: names.join(', '), value: show(top) };
+}
+function statCard(x) {
+  var trump = Object.keys(x.trumps).sort(function (a, b) { return x.trumps[b] - x.trumps[a]; })[0];
+  function line(label, value) { return '<div class="sline"><span>' + label + '</span><b>' + value + '</b></div>'; }
+  return '<div class="scard"><div class="bname">' + esc(x.name) + '</div>' +
+    line('Games won and lost', x.wins + ' W, ' + x.losses + ' L (' + pct(x.wins, x.games) + ')') +
+    line('Win streak now / best', x.streak + ' / ' + x.bestStreak) +
+    line('Bids taken', x.bids) +
+    line('Bids made / lost', x.made + ' / ' + x.set + ' (' + pct(x.made, x.bids) + ' made)') +
+    line('Average bid', avgBid(x)) +
+    line('Biggest bid made', x.best || '–') +
+    line('Moons made', x.moonsMade + ' of ' + x.moons) +
+    (trump && isSuit(trump) ? line('Favorite trump', suitSvg(trump, ' tiny') + ' ' + SUIT_NAME[trump]) : '') + '</div>';
+}
+function renderStats() {
+  var st = computeStats(store.games);
+  var h = '<div class="top">' + brand() + '<button class="btn ghost" id="statsBack">Main menu</button></div>';
+  if (!st.hands) h += '<div class="panel"><p class="empty">No stats yet. Score a hand and they show up here.</p></div>';
+  else {
+    var ws = function (x) { return x.wins; }, wt = function (x) { return many(x.wins, 'win'); };
+    var awards = [
+      ['Most wins (team)', leader(st.teams, ws, wt)],
+      ['Most wins (player)', leader(st.players, ws, wt)],
+      ['Bids the most', leader(st.players, function (x) { return x.bids; }, function (x) { return many(x.bids, 'bid'); })],
+      ['Best bidder (3+ bids)', leader(st.players, function (x) { return x.bids >= 3 ? x.made / x.bids : null; }, function (x) { return pct(x.made, x.bids) + ' made'; })],
+      ['Gets set the most', leader(st.players, function (x) { return x.set; }, function (x) { return many(x.set, 'lost bid'); })],
+      ['Highest average bid', leader(st.players, function (x) { return x.numbered ? x.total / x.numbered : null; }, avgBid)],
+      ['Moon shooter', leader(st.players, function (x) { return x.moonsMade; }, function (x) { return x.moonsMade + ' made'; })]
+    ];
+    h += '<div class="panel"><h2>Leaders</h2>';
+    awards.forEach(function (a) {
+      if (a[1]) h += '<div class="sline"><span>' + a[0] + '</span><b>' + esc(a[1].names) + ', ' + a[1].value + '</b></div>';
+    });
+    h += '<p class="legend">' + many(st.finished, 'finished game') + ', ' + many(st.hands, 'hand') + '. Wins and losses count finished games only. Deleted games drop out.</p></div>';
+    h += '<div class="panel"><h2>Teams</h2>' + st.teams.map(statCard).join('') + '</div>';
+    h += '<div class="panel"><h2>Players</h2>' + st.players.map(statCard).join('') + '</div>';
+    if (st.matches.length) h += '<div class="panel"><h2>Head to head (games won)</h2>' + st.matches.map(function (m) {
+      return '<div class="sline"><span>' + esc(m.a) + ' vs ' + esc(m.b) + '</span><b>' + m.aw + ' to ' + m.bw + '</b></div>';
+    }).join('') + '</div>';
+  }
+  app.innerHTML = h;
+  document.getElementById('statsBack').addEventListener('click', function () { view = 'menu'; render(); });
+}
+/* STATS END */
+function renderMenu() {
+  app.innerHTML = '<div class="top">' + brand() + '</div><div class="panel"><div class="row" style="flex-direction:column;align-items:stretch">' +
+    '<button class="btn" id="mNew">New game</button><button class="btn ghost" id="mOld">Old games (' + store.games.length + ')</button><button class="btn ghost" id="mStats">Stats</button>' +
+    (liveDoc ? '<button class="btn ghost" id="mDisp">Use as live display</button>' : '') + '</div></div>';
+  document.getElementById('mNew').addEventListener('click', function () { view = 'setup'; render(); });
+  document.getElementById('mOld').addEventListener('click', function () { view = 'list'; render(); });
+  document.getElementById('mStats').addEventListener('click', function () { view = 'stats'; render(); });
+  var d = document.getElementById('mDisp');
+  if (d) d.addEventListener('click', function () {
+    role = 'display'; view = 'display';
+    try { localStorage.setItem('pitch-role', 'display'); } catch (e) {}
+    startDisplay(); render();
+  });
+  if (viewer) {
+    document.getElementById('mNew').hidden = true;
+    document.getElementById('mOld').hidden = true;
+    if (d) { d.textContent = 'Watch live'; d.className = 'btn'; }
+  }
+}
+function renderList() {
+  var h = '<div class="top">' + brand() + '</div>' +
+    '<div class="row"><button class="btn ghost" id="menuBtn">Main menu</button><button class="btn" id="newGame">New game</button>' +
+    (store.games.length ? '<button class="btn ghost" id="sameBtn">New game, same teams</button>' : '') +
+    (liveDoc ? '<button class="btn ghost" id="dispBtn">Use as live display</button>' : '') + '</div>' +
+    (liveDoc ? '<p class="note">To mirror a game on an iPad, open this same page there and tap Use as live display.</p>' : '') +
+    '<div class="panel"><h2>Saved games</h2>';
+  if (!store.games.length) h += '<p class="empty">No saved games yet. Start one above.</p>';
+  store.games.slice().sort(function (a, b) { return b.updated - a.updated; }).forEach(function (g) {
+    var c = compute(g.state), w = c.winner, n = g.state.hands.length;
+    var status = g.state.points + ' point, ' + (w === null ? 'in progress, ' + n + ' hand' + (n === 1 ? '' : 's') : 'finished, ' + (w ? 'Them' : 'Us') + ' won');
+    h += '<div class="gamerow"><div class="ginfo">' +
+      '<div class="gscore"><b style="color:var(--t1)">Us</b> <span class="num">' + c.score[0] + '</span> <span class="sub">' + esc(tn(g.state, 0)) + '</span></div>' +
+      '<div class="gscore"><b style="color:var(--t2)">Them</b> <span class="num">' + c.score[1] + '</span> <span class="sub">' + esc(tn(g.state, 1)) + '</span></div>' +
+      '<div class="sub">' + status + ', ' + dateTxt(g.updated) + '</div></div><div class="row">';
+    if (confirmDel === g.id) h += '<button class="btn danger" data-del="' + g.id + '">Delete game</button><button class="btn ghost" data-keep="1">Keep</button>';
+    else h += '<button class="btn" data-open="' + g.id + '">' + (w === null ? 'Resume' : 'View') + '</button><button class="btn ghost" data-ask="' + g.id + '">Delete</button>';
+    h += '</div></div>';
+  });
+  h += '</div><div class="panel"><h2>Import a game</h2><p class="note">Paste a game code from another device.</p>' +
+    '<textarea id="impBox" rows="3" placeholder="PITCH1:..." aria-label="Game code"></textarea>' +
+    '<div class="row" style="margin-top:10px"><button class="btn ghost" id="impBtn">Import</button><span class="count" id="impMsg"></span></div></div>';
+  app.innerHTML = h;
+  document.getElementById('menuBtn').addEventListener('click', function () { view = 'menu'; render(); });
+  document.getElementById('newGame').addEventListener('click', function () { view = 'setup'; render(); });
+  var sameBtn = document.getElementById('sameBtn');
+  if (sameBtn) sameBtn.addEventListener('click', function () {
+    var g = store.games.slice().sort(function (a, b) { return b.updated - a.updated; })[0];
+    startGame(g.state.names.slice(), g.state.points, dealerOf(g.state, g.state.hands.length));
+  });
+  var dispBtn = document.getElementById('dispBtn');
+  if (dispBtn) dispBtn.addEventListener('click', function () {
+    role = 'display'; view = 'display';
+    try { localStorage.setItem('pitch-role', 'display'); } catch (e) {}
+    startDisplay(); render();
+  });
+  app.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openGame(b.dataset.open); }); });
+  app.querySelectorAll('[data-ask]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = b.dataset.ask; render(); }); });
+  app.querySelectorAll('[data-keep]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = null; render(); }); });
+  app.querySelectorAll('[data-del]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.dataset.del;
+      store.deleted = store.deleted || {}; store.deleted[id] = Date.now();
+      store.games = store.games.filter(function (g) { return g.id !== id; });
+      if (store.currentId === id) store.currentId = null;
+      confirmDel = null; save(); render();
+    });
+  });
+  document.getElementById('impBtn').addEventListener('click', function () {
+    var s = decodeGame(document.getElementById('impBox').value), msg = document.getElementById('impMsg');
+    if (!s) { msg.textContent = 'That code did not work. Copy the whole code, starting with PITCH1:'; msg.className = 'count warn'; return; }
+    var g = { id: uid(), created: Date.now(), updated: Date.now(), state: s, draft: newDraft() };
+    store.games.unshift(g); openGame(g.id);
+  });
+}
+
+/* CONFETTI START */
+/* Celebration sound: built with the Web Audio API, no files. Browsers keep sound locked until the
+   person touches the page once, so the first tap anywhere unlocks it. */
+var audioCtx = null;
+function getAudio() {
+  if (audioCtx) return audioCtx;
+  try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } catch (e) {}
+  return audioCtx;
+}
+function unlockAudio() {
+  var a = getAudio();
+  try { if (a && a.state !== 'running') a.resume(); } catch (e) {}
+  /* iPads also lock speech until a touch, so say one silent word on the first tap */
+  try {
+    if (!unlockAudio.said && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      unlockAudio.said = true;
+      var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+try {
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, { passive: true }); });
+} catch (e) {}
+/* "We have a winner!": a short drum roll and cymbal, then a spoken announcement, then a little applause.
+   The voice is the device's built-in speech, so it sounds different on each device. */
+function playCheer() {
+  var a = getAudio();
+  if (!a || a.state !== 'running') return;
+  try {
+    var t0 = a.currentTime + 0.05, master = a.createGain();
+    master.gain.value = 0.3; master.connect(a.destination);
+    function noise(start, dur, freq, q, peak, crackle) {
+      var len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var tt = i / a.sampleRate, env = Math.min(1, tt / 0.15) * Math.min(1, (dur - tt) / (dur * 0.35));
+        d[i] = (Math.random() * 2 - 1) * env * (crackle && Math.random() > crackle ? 0.12 : 1);
+      }
+      var src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q; g.gain.value = peak;
+      src.connect(bp); bp.connect(g); g.connect(master); src.start(t0 + start);
+    }
+    /* drum roll: quick low pulses that speed up and get louder */
+    var t = 0, gap = 0.11;
+    while (t < 1.0) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(170, t0 + t); o.frequency.exponentialRampToValueAtTime(90, t0 + t + 0.08);
+      g.gain.setValueAtTime(0.0001, t0 + t);
+      g.gain.linearRampToValueAtTime(0.25 + 0.6 * t, t0 + t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + 0.09);
+      o.connect(g); g.connect(master); o.start(t0 + t); o.stop(t0 + t + 0.12);
+      t += gap; gap = Math.max(0.04, gap * 0.88);
+    }
+    /* cymbal crash on the hit */
+    noise(1.05, 1.6, 7000, 0.5, 0.9, 0);
+    /* applause after the announcement */
+    noise(2.3, 3.2, 2200, 0.6, 1.6, 0.02);
+    /* upbeat victory tune after the announcement, with a dance beat under it */
+    function tone(start, dur, f, type, peak, endF) {
+      var o = a.createOscillator(), g = a.createGain(), s = t0 + start, e = s + dur;
+      o.type = type; o.frequency.setValueAtTime(f, s);
+      if (endF) o.frequency.exponentialRampToValueAtTime(endF, e);
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.linearRampToValueAtTime(peak, s + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, e);
+      o.connect(g); g.connect(master); o.start(s); o.stop(e + 0.02);
+    }
+    function snap(start, dur, peak) {
+      var len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      var src = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 1800; g.gain.value = peak;
+      src.connect(hp); hp.connect(g); g.connect(master); src.start(t0 + start);
+    }
+    var T = 2.2, B = 0.375; /* 160 beats a minute */
+    for (var k = 0; k < 16; k++) {
+      tone(T + k * B, 0.18, 160, 'sine', 1.3, 50); /* kick */
+      if (k % 2) snap(T + k * B, 0.18, 0.9); /* clap */
+      snap(T + (k + 0.5) * B, 0.05, 0.4); /* hi-hat */
+      tone(T + (k + 0.5) * B, 0.16, [131, 175, 196, 131][Math.floor(k / 4)], 'sawtooth', 0.35); /* bass */
+    }
+    /* melody: one entry per half beat, 0 is a rest */
+    [784, 0, 784, 784, 1047, 0, 784, 1047,  880, 0, 880, 880, 1175, 0, 880, 1175,
+     988, 988, 0, 988, 1175, 988, 1319, 1175,  1047, 1319, 1568, 0, 2093, 0, 0, 0].forEach(function (f, i) {
+      if (!f) return;
+      tone(T + i * B / 2, 0.2, f, 'square', 0.22);
+      tone(T + i * B / 2, 0.2, f / 2, 'triangle', 0.5);
+    });
+    /* big finish */
+    [262, 523, 659, 784, 1047].forEach(function (f) { tone(T + 16 * B, 1.6, f, 'sawtooth', 0.25); });
+    tone(T + 16 * B, 0.5, 160, 'sine', 1.5, 40);
+    noise(T + 16 * B, 1.8, 7000, 0.5, 1, 0);
+  } catch (e) {}
+}
+var confettiRaf = null;
+function stopConfetti() {
+  if (confettiRaf) cancelAnimationFrame(confettiRaf);
+  confettiRaf = null;
+  var old = document.getElementById('confetti'); if (old) old.remove();
+}
+function celebrate(team) {
+  /* sound is for the iPad display only, so a phone at the table stays quiet */
+  try { if (typeof view !== 'undefined' && view === 'display') playCheer(); } catch (e) {}
+  try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  stopConfetti();
+  var cv = document.createElement('canvas'), ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) return;
+  cv.id = 'confetti'; cv.setAttribute('aria-hidden', 'true');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  document.body.appendChild(cv);
+  ctx.scale(dpr, dpr);
+  var main = '#17705a', ink = '#101814';
+  try {
+    var cs = getComputedStyle(document.documentElement);
+    main = cs.getPropertyValue(team === 1 ? '--t2' : '--t1').trim() || main;
+    ink = cs.getPropertyValue('--ink').trim() || ink;
+  } catch (e) {}
+  var colors = [main, main, main, '#f2b705', '#f7d774', ink];
+  var n = Math.max(100, Math.min(240, Math.round(W / 4))), parts = [], g = 0.3, base = Math.min(H, 1000) * 0.024;
+  for (var i = 0; i < n * 3; i++) {
+    var left = i % 2 === 0, a = (15 + Math.random() * 40) * Math.PI / 180, sp = base * (0.55 + Math.random() * 0.5);
+    parts.push({
+      x: left ? -10 : W + 10, y: H + 10,
+      vx: (left ? 1 : -1) * Math.sin(a) * sp, vy: -Math.cos(a) * sp,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.35,
+      tilt: Math.random() * 6.28, vt: 0.08 + Math.random() * 0.14,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      delay: Math.floor(i / n) * 1300 + Math.random() * 450, age: 0
+    });
+  }
+  var nTop = Math.max(120, Math.min(300, Math.round(W / 3)));
+  for (var j = 0; j < nTop; j++) {
+    parts.push({
+      x: Math.random() * W, y: -10 - Math.random() * 40,
+      vx: (Math.random() - 0.5) * 2, vy: 0.5 + Math.random() * 1.5, sway: 0.5 + Math.random() * 0.7,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+      tilt: Math.random() * 6.28, vt: 0.06 + Math.random() * 0.12,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      delay: Math.random() * 4500, age: 0
+    });
+  }
+  var start = performance.now(), last = start;
+  function frame(now) {
+    var dt = Math.max(0, Math.min((now - last) / 16.67, 3)); last = now;
+    var el = now - start, alive = 0;
+    ctx.clearRect(0, 0, W, H);
+    parts.forEach(function (p) {
+      if (el < p.delay) { alive++; return; }
+      p.age += dt * 16.67;
+      p.vx *= Math.pow(0.985, dt); p.vy = Math.min(p.vy + g * dt, 3.2);
+      p.x += p.vx * dt + (p.sway ? Math.sin(p.tilt) * p.sway * dt : 0); p.y += p.vy * dt; p.rot += p.vr * dt; p.tilt += p.vt * dt;
+      var alpha = p.age > 4800 ? 1 - (p.age - 4800) / 1800 : 1;
+      if (alpha <= 0 || p.y > H + 20) return;
+      alive++;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.tilt));
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    if (alive && el < 14000) confettiRaf = requestAnimationFrame(frame); else stopConfetti();
+  }
+  confettiRaf = requestAnimationFrame(frame);
+}
+
+function winBanner(s, c) {
+  var w = c.winner;
+  return '<div class="banner win ' + (w ? 'two' : '') + '" role="status"><span>' + (w ? 'Them' : 'Us') + ' (' + esc(tn(s, w)) + ') win, ' +
+    c.score[w] + ' to ' + c.score[1 - w] + '.</span><button type="button" class="again" data-party="' + w + '">Celebrate again</button></div>';
+}
+function wireParty() {
+  app.querySelectorAll('[data-party]').forEach(function (b) { b.addEventListener('click', function () { celebrate(+b.dataset.party); }); });
+}
+function displayWinner(d) {
+  try { if (d && d.mode === 'game' && d.state) return compute({ names: d.state.names, points: d.state.points, hands: d.state.hands }).winner; } catch (e) {}
+  return null;
+}
+
+/* DISPLAY START */
+function displayGame(d) {
+  var s = { names: d.state.names, points: d.state.points, startDealer: d.state.startDealer, hands: d.state.hands };
+  var c = compute(s), dr = d.draft || {}, over = c.winner !== null, h = '';
+    /* while the bidding is open, show only the player boxes */
+  if (!over && !(typeof dr.bidder === 'number' && typeof dr.bid === 'number')) {
+    var scores = [0, 1].map(function (t) {
+      return '<div class="team dteam bscore' + (t ? ' two' : '') + '"><div class="tag">' + (t ? 'Them' : 'Us') + '</div><div class="num score">' + c.score[t] + '</div><div class="bagtxt">' + esc(tn(s, t)) + '</div></div>';
+    }).join('');
+    return h + '<div class="dgrid">' + scores + '</div>' + bidBoxes(s, dr.bids, null, null);
+  }
+  if (over) h += winBanner(s, c);
+    h += '<div class="dgrid">';
+  [0, 1].forEach(function (t) {
+    h += '<div class="team dteam ' + (t ? 'two' : '') + (c.winner === t ? ' winner' : '') + '"><div class="tag">' + (t ? 'Them' : 'Us') + (c.winner === t ? ' · Winner' : '') + '</div>' +
+      '<div class="dscore"><div class="num score">' + c.score[t] + '</div>' +
+      (c.rows.length ? '<div class="lasthand"><b>' + sgn(c.rows[c.rows.length - 1].res.delta[t]) + '</b><small>last hand</small></div>' : '') + '</div><div class="dplayers">' + teamNames(s, t).map(function (n) { return '<div class="dp"><span>' + esc(n) + '</span></div>'; }).join('') + '</div>' +
+      (c.winner === t ? '<div class="winmark">WINNER!</div>' : '') + '</div>';
+  });
+  h += '</div>';
+  if (!over) {
+    var hasBid = typeof dr.bidder === 'number' && dr.bidder >= 0 && dr.bidder < s.names.length && typeof dr.bid === 'number';
+    if (hasBid) {
+      var bt = dr.bidder % 2;
+      h += '<div class="panel dbidp ' + (bt ? 'two' : '') + '"><div><h2>Bid won by</h2><div class="bigname">' + esc(s.names[dr.bidder]) + '</div><div class="tag" style="color:var(--c)">' + (bt ? 'Them' : 'Us') + '</div></div>' +
+        '<div><h2>' + (dr.bid === MOON ? 'Shooting the moon' : 'For') + '</h2><div class="bignum">' + dr.bid + '</div></div>' +
+        (isSuit(dr.trump) ? '<div><h2>Trump</h2><div class="trumpbig">' + suitSvg(dr.trump) + '<span>' + SUIT_NAME[dr.trump] + '</span></div></div>' : '') + '</div>';
+    } else {
+      h += '<div class="panel"><p class="dwait">Waiting for the bid</p></div>';
+    }
+  }
+  return h;
+}
+/* DISPLAY END */
+function dispStatusText() {
+  return { live: 'Live', cached: 'Reconnecting, showing last saved game', connecting: 'Connecting', slow: 'Cannot reach the live link yet', error: 'Connection lost, reload this page' }[displayStatus] || '';
+}
+function renderDisplay() {
+  var h = '<div class="top">' + brand() + '<span class="row"><span class="sub">' + esc(dispStatusText()) + '</span><button class="btn ghost" id="exitDisp">Exit display</button></span></div>';
+  if (!liveDoc) {
+    h += '<div class="panel"><p class="empty">The live display needs an internet connection. Tap Exit display to go back.</p></div>';
+  } else if (!displayData || displayData.mode !== 'game' || !displayData.state) {
+    h += '<div class="panel"><p class="empty">Waiting for a game on your phone. Start or open a game there and it shows up here.</p></div>';
+  } else {
+    try { h += displayGame(displayData); } catch (e) { h += '<div class="panel"><p class="empty">Could not read the game from your phone. Tap Sync display on the phone.</p></div>'; }
+  }
+  app.innerHTML = h;
+  wireParty();
+  document.getElementById('exitDisp').addEventListener('click', function () {
+    stopDisplay(); displayData = null; role = 'controller';
+    try { localStorage.setItem('pitch-role', 'controller'); } catch (e) {}
+    var g = cur();
+    if (g) { state = g.state; draft = normDraft(g.draft); g.draft = draft; view = 'game'; } else view = 'menu';
+    render();
+  });
+}
+
+function render() {
+  app.className = 'wrap' + (view === 'display' ? ' wide' : '');
+  if (view === 'display') renderDisplay();
+  else if (view === 'setup') renderSetup();
+  else if (view === 'game' && state) renderGame();
+  else if (view === 'menu') renderMenu();
+  else if (view === 'stats') renderStats();
+  else renderList();
+  addSaveChip();
+  fitDisplay();
+}
+/* size the live display to the screen: grow into spare room (up to 30%), or shrink so nothing needs scrolling */
+function fitDisplay() {
+  app.style.zoom = '';
+  /* phones scroll rather than shrinking the text */
+  if (view !== 'display' || window.innerWidth < 600) return;
+  var need = app.getBoundingClientRect().height + 24;
+  var z = Math.max(0.4, Math.min(1.3, window.innerHeight / need));
+  app.style.zoom = z;
+  while (z > 1 && document.documentElement.scrollHeight > window.innerHeight + 1) { z = Math.max(1, z - 0.05); app.style.zoom = z; }
+}
+window.addEventListener('resize', fitDisplay);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDisplay);
+render();
+</script>
+
+</body></html>
