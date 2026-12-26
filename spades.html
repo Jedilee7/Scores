@@ -715,6 +715,7 @@ function renderGame() {
   h += '<div class="row">';
   if (window.kremerGuest && over && !isLocked()) h += '<button class="btn" id="submitBtn">Submit game</button>';
   if (state.hands.length && !isLocked()) h += '<button class="btn ghost" id="undoBtn">Undo last hand</button>';
+  if (window.kremerGuest && !isLocked()) h += '<button class="btn ghost" id="delGame">Delete game</button>';
   if (isLocked()) h += '<span class="note">Game submitted. It can no longer be changed.</span>';
   h += '<button class="btn ghost" id="listBtn">Main menu</button>' +
     (liveDoc ? '<button class="btn ghost" id="syncBtn">Sync display</button>' : '') +
@@ -732,6 +733,15 @@ function renderGame() {
 function wireGame(over) {
   function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
   on('submitBtn', function () { submitGame(); render(); });
+  on('delGame', function () {
+    var b = document.getElementById('delGame'), id = store.currentId;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; b.className = 'btn danger'; return; }
+    if (isLocked()) return;
+    store.deleted = store.deleted || {}; store.deleted[id] = Date.now();
+    store.games = store.games.filter(function (g) { return g.id !== id; });
+    store.currentId = null; state = null; draft = null; showCode = false; view = 'menu';
+    save(); render(); window.scrollTo(0, 0);
+  });
   on('undoBtn', function () { state.hands.pop(); save(); draft = newDraft(); render(); });
   on('listBtn', function () { submitGame(); store.currentId = null; state = null; draft = null; showCode = false; view = 'menu'; save(); render(); window.scrollTo(0, 0); });
   on('codeBtn', function () { showCode = !showCode; render(); });
@@ -1023,7 +1033,7 @@ function otherGamesPanel() {
     h += '<div class="gamerow"><div class="ginfo"><div class="gscore"><b style="color:var(--t1)">Us</b> <span class="num">' + c.score[0] + '</span> <span class="sub">' + esc(tn(g.state, 0)) + '</span></div>' +
       '<div class="gscore"><b style="color:var(--t2)">Them</b> <span class="num">' + c.score[1] + '</span> <span class="sub">' + esc(tn(g.state, 1)) + '</span></div>' +
       '<div class="sub">' + (c.winner === null ? 'In progress' : 'Finished') + ', ' + dateTxt(g.updated) + '</div></div>' +
-      '<div class="row"><button class="btn" data-peek="' + esc(g.id) + '">View</button></div></div>';
+      '<div class="row"><button class="btn" data-peek="' + esc(g.id) + '">View</button>' + (window.kremerGuest ? '' : '<button class="btn ghost" data-remove="' + esc(g.id) + '">Delete</button>') + '</div></div>';
   });
   return h + '</div>';
 }
@@ -1058,6 +1068,14 @@ function renderList() {
     startDisplay(); render();
   });
   if (window.kremerGuest) app.querySelectorAll('[data-ask]').forEach(function (b) { b.remove(); });
+  app.querySelectorAll('[data-remove]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; b.className = 'btn danger'; return; }
+      var id = b.dataset.remove;
+      syncShared.doc(id).set({ id: id, updated: Date.now(), deleted: true, by: myUid })
+        .then(function () {}, function (e) { syncWhy = 'delete: ' + (e && e.code); setSync('error'); });
+    });
+  });
   app.querySelectorAll('[data-peek]').forEach(function (b) { b.addEventListener('click', function () { peekId = b.dataset.peek; view = 'peek'; render(); window.scrollTo(0, 0); }); });
   app.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openGame(b.dataset.open); }); });
   app.querySelectorAll('[data-ask]').forEach(function (b) { b.addEventListener('click', function () { confirmDel = b.dataset.ask; render(); }); });
