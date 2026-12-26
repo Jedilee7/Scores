@@ -568,6 +568,7 @@ function pushShared() {
   var gone = store.deleted || {};
   var records = store.games.map(gameRecord).concat(Object.keys(gone).map(function (id) { return { id: id, updated: gone[id], deleted: true }; }));
   records.forEach(function (rec) {
+    if (store.removed && store.removed[rec.id]) return;
     rec.by = myUid;
     var own = store.games.filter(function (g) { return g.id === rec.id; })[0];
     rec.done = !!(own && own.submitted);
@@ -598,6 +599,7 @@ function startViewing(db) {
 function watchOthers(db) {
   db.collection('shared').onSnapshot(function (snap) {
     var games = [];
+    dropRemoved(snap.docs.map(function (d) { return d.data(); }));
     snap.docs.forEach(function (d) {
       var r = d.data();
       if (!r || r.deleted || r.by === myUid) return;
@@ -606,6 +608,18 @@ function watchOthers(db) {
     others = games;
     if (view === 'stats' || view === 'menu' || view === 'list') render();
   }, function () {});
+}
+function dropRemoved(records) {
+  var changed = false;
+  records.forEach(function (r) {
+    if (!r || !r.deleted || !store.games.some(function (g) { return g.id === r.id; })) return;
+    store.games = store.games.filter(function (g) { return g.id !== r.id; });
+    store.deleted = store.deleted || {}; store.deleted[r.id] = r.updated;
+    store.removed = store.removed || {}; store.removed[r.id] = true;
+    if (store.currentId === r.id) { store.currentId = null; state = null; draft = null; if (view !== 'display') view = 'menu'; }
+    changed = true;
+  });
+  if (changed) { save(); if (view !== 'display' && view !== 'setup') render(); }
 }
 function allGames() {
   var have = {}, gone = store.deleted || {};
