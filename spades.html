@@ -267,6 +267,34 @@ body{--surface:#fbf6e8;--ink:#14201a;--muted:#4a574f;--line:#ddd5bd;--bg:#fbf6e8
 body #authbar a,body #authbar span{color:#fff}body #authbar button{color:#fff;border-color:rgba(255,255,255,.55)}
 </style>
 <style>input,select,textarea{font-size:max(16px,1em)!important}button{touch-action:manipulation}</style>
+<style>
+.sbids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sbid{display:block;text-align:left;font:inherit;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:4px 10px;min-width:0;--c:var(--t1)}
+.sbid.two{--c:var(--t2)}.sbid:disabled{opacity:1;cursor:default;color:var(--ink)}
+.sbid small{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+.sbid span{display:block;font-weight:600;overflow-wrap:anywhere}.sbid b{display:block;font-size:1.1rem}
+.sbid.turn{background:#ffd23f;border:4px solid #9c2f1c;color:#14201a}.sbid.turn small{color:#14201a}
+.sdone{display:flex;align-items:center;gap:10px;margin-top:8px}
+.biddock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);color:var(--ink);border-top:2px solid var(--ink);box-shadow:0 -8px 24px rgba(0,0,0,.25);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.biddock>*{max-width:760px;margin-left:auto;margin-right:auto}
+.dockhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.1rem;margin-bottom:6px;min-height:38px}
+.dockhead .btn{min-height:36px;padding:4px 12px;font-size:13px}
+.sdock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.sdock .segbtn{min-height:46px;min-width:0;padding:4px 2px;font:600 1.1rem/1.1 inherit;border:2px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink)}
+.sdock [data-bid=bnil]{font-size:.8rem}
+body:has(.wrap.gm){padding-block:6px 24px}
+.gm{gap:8px}.gm .top .brand{display:none}
+.gm .topbar{display:flex;gap:8px}.gm .topbar .btn{flex:1;min-height:36px;padding:4px 8px;font-size:13px}
+.gm .board{gap:8px}.gm .team{padding:4px 10px 6px;border-top-width:6px;border-radius:14px}
+.gm .team .score{font-size:2.3rem;line-height:1}.gm .team .name{font-size:.8rem}.gm .team .tag,.gm .team .pips{display:none}.gm .team.winner .tag{display:block}.gm .bagtxt{margin-top:0}
+.gm .panel{padding:10px 12px}.gm .handhead h2{margin-bottom:4px}.gm .dealline{margin:0 0 6px}
+.gm .bidleft{padding:2px 8px}.gm .bidleft .n{font-size:1.4rem}.gm .bidleft .l{font-size:.68rem}
+.gm .stagebtn{margin-top:10px}.gm .backbids{min-height:32px;padding:2px 12px;font-size:13px;margin-bottom:6px}
+.gm .entry .tcol h3,.gm .entry .tcol .tag,.gm .plabel{display:none}.gm .entry .prow{margin-bottom:8px}.gm .picks{margin-top:2px;gap:4px}.gm .pick{min-height:40px}.gm .said{display:inline;margin-left:8px}.gm .entry .prow .pn{display:inline}
+.gm .entry .preview ul{display:none}
+.gm .foot:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;background:var(--surface);color:var(--ink);border-top:2px solid var(--ink);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+</style>
+<style>.entry [hidden]{display:none!important}.gm .entry{margin-top:8px}</style>
 <style>#authbar{max-width:760px;margin:28px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px}#authbar a{color:var(--muted)}#authbar button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px}body:has(.wrap.wide) #authbar{display:none}</style>
 <div class="wrap" id="app"></div>
 
@@ -664,7 +692,7 @@ function renderSetup() {
     var ns = { names: [nm(0), nm(1), nm(2), nm(3)], startDealer: setupDealer, hands: [] };
     var g = { id: uid(), created: Date.now(), updated: Date.now(), state: ns };
     store.games.unshift(g); store.currentId = g.id;
-    state = ns; draft = null; view = 'game'; showCode = false;
+    state = ns; draft = null; view = 'game'; showCode = false; setTimeout(function () { window.scrollTo(0, 0); }, 0);
     save(); render();
   });
 }
@@ -843,25 +871,106 @@ function wireGame(over) {
     var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text;
     entry.parentNode.appendChild(b); return b;
   }
-  var submit = stageButton('Submit bids', 'btn stagebtn'), back = stageButton('Go back and change bids', 'btn ghost stagebtn');
+  var submit = stageButton('Submit bids', 'btn stagebtn'), back = stageButton('← Change bids', 'btn ghost backbids');
+  entry.parentNode.insertBefore(back, entry);
   entry.querySelectorAll('.prow:not(.head)').forEach(function (row) {
     var s = document.createElement('div'); s.className = 'said'; row.insertBefore(s, row.querySelector('.picks'));
   });
+  var bidArea = document.createElement('div'); entry.parentNode.insertBefore(bidArea, entry);
+  entry.closest('.panel').previousElementSibling.hidden = true;
+  function order() { var d = draft.dealer; return [(d + 1) % 4, (d + 2) % 4, (d + 3) % 4, d]; }
+  function setBid(k, v) {
+    draft.bids[k] = v;
+    document.getElementById('bid' + k).value = v === null ? '' : String(v);
+    preview(); pushLive();
+  }
+  function paintBidding(locked) {
+    if (locked) { paintTricks(); return; }
+    var ord = order(), turn = ord.filter(function (k) { return draft.bids[k] === null; })[0];
+    var made = ord.filter(function (k) { return draft.bids[k] !== null; });
+    var h = '<p class="dealline"><b>' + esc(state.names[draft.dealer]) + '</b> deals. <b>' + esc(state.names[ord[0]]) + '</b> bids first.</p><div class="sbids">';
+    ord.forEach(function (k) {
+      var v = draft.bids[k];
+      h += '<button type="button" class="sbid' + (k % 2 ? ' two' : '') + (k === turn ? ' turn' : '') + '" data-redo="' + k + '"' + (v === null ? ' disabled' : '') + '>' +
+        '<small>' + (k % 2 ? 'Them' : 'Us') + (k === draft.dealer ? ' · Dealer' : '') + '</small><span>' + esc(state.names[k]) + '</span><b>' +
+        (v === null ? (k === turn ? 'Their turn' : '–') : v === 'nil' ? 'Nil' : v === 'bnil' ? 'Blind nil' : v) + '</b></button>';
+    });
+    h += '</div>';
+    var undo = made.length ? '<button type="button" class="btn ghost" id="bidUndo">Undo bid</button>' : '';
+    if (turn === undefined) {
+      h += '<div class="sdone">' + undo + '<span class="note">Or tap a name to change that bid.</span></div>';
+    } else {
+      h += '<div class="biddock"><div class="dockhead"><span><b>' + esc(state.names[turn]) + '</b>\u2019s bid</span>' + undo + '</div><div class="sdock">';
+      ['nil', 'bnil', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].forEach(function (v) {
+        h += '<button type="button" class="segbtn" data-bid="' + v + '">' + (v === 'nil' ? 'Nil' : v === 'bnil' ? 'Blind nil' : v) + '</button>';
+      });
+      h += '</div></div>';
+    }
+    bidArea.innerHTML = h;
+    app.style.paddingBottom = turn === undefined ? '' : '230px';
+    bidArea.querySelectorAll('[data-bid]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.dataset.bid;
+        setBid(turn, v === 'nil' || v === 'bnil' ? v : +v);
+        if (draft.bids.indexOf(null) < 0) window.scrollTo(0, 0);
+      });
+    });
+    bidArea.querySelectorAll('[data-redo]').forEach(function (b) {
+      b.addEventListener('click', function () { setBid(+b.dataset.redo, null); });
+    });
+    var u = document.getElementById('bidUndo');
+    if (u) u.addEventListener('click', function () { setBid(made[made.length - 1], null); });
+  }
+  function setTook(k, v) {
+    var sel = document.getElementById('took' + k);
+    draft.tricks[k] = v; sel.value = v === null ? '' : String(v);
+    sel.parentNode.querySelectorAll('.picks[data-kind=took] .pick').forEach(function (b) { b.setAttribute('aria-pressed', String(sel.value === b.dataset.v)); });
+    preview(); pushLive();
+  }
+  function paintTricks() {
+    var ord = order(), turn = ord.filter(function (k) { return draft.tricks[k] === null; })[0];
+    var made = ord.filter(function (k) { return draft.tricks[k] !== null; });
+    var h = '<div class="sbids">';
+    ord.forEach(function (k) {
+      var v = draft.tricks[k], b = draft.bids[k];
+      h += '<button type="button" class="sbid' + (k % 2 ? ' two' : '') + (k === turn ? ' turn' : '') + '" data-retook="' + k + '"' + (v === null ? ' disabled' : '') + '>' +
+        '<small>Bid ' + (b === 'nil' ? 'Nil' : b === 'bnil' ? 'Blind nil' : b) + '</small><span>' + esc(state.names[k]) + '</span><b>' +
+        (v === null ? (k === turn ? 'Their turn' : '–') : 'Took ' + v) + '</b></button>';
+    });
+    h += '</div>';
+    if (made.length) h += '<div class="sdone"><button type="button" class="btn ghost" id="tookUndo">Undo</button><span class="note">Or tap a name to change it.</span></div>';
+    bidArea.innerHTML = h;
+    app.style.paddingBottom = '110px';
+    entry.querySelectorAll('.tcol').forEach(function (col) {
+      var any = false;
+      col.querySelectorAll('.prow:not(.head)').forEach(function (row) {
+        var mine = +row.querySelector('select').id.slice(3) === turn;
+        row.hidden = !mine; any = any || mine;
+      });
+      col.hidden = turn !== undefined && !any;
+    });
+    bidArea.querySelectorAll('[data-retook]').forEach(function (b) {
+      b.addEventListener('click', function () { setTook(+b.dataset.retook, null); });
+    });
+    var u = document.getElementById('tookUndo');
+    if (u) u.addEventListener('click', function () { setTook(made[made.length - 1], null); });
+  }
   function applyStage() {
     var locked = !!draft.locked;
+    entry.hidden = !locked; paintBidding(locked);
     entry.querySelectorAll('.picks').forEach(function (p) { p.hidden = (p.dataset.kind === 'bid') === locked; });
     entry.querySelectorAll('.said').forEach(function (s) {
       var v = draft.bids[+s.parentNode.querySelector('select').id.slice(3)];
       s.hidden = !locked; s.textContent = 'Bid: ' + (v === 'nil' ? 'Nil' : v === 'bnil' ? 'Blind nil' : v);
     });
-    entry.querySelectorAll('.preview').forEach(function (p) { p.hidden = !locked; });
-    foot.hidden = !locked; back.hidden = !locked; submit.hidden = locked;
+    entry.querySelectorAll('.preview').forEach(function (p) { p.hidden = !locked || draft.tricks.indexOf(null) >= 0; });
+    foot.hidden = !locked; back.hidden = !locked; submit.hidden = locked || draft.bids.indexOf(null) >= 0;
     submit.disabled = draft.bids.indexOf(null) >= 0;
     head.textContent = 'Hand ' + (state.hands.length + 1) + (locked ? ' · Tricks taken' : ' · Bidding');
   }
   function goStage(locked) {
     draft.locked = locked; applyStage(); pushLive();
-    head.closest('.panel').scrollIntoView();
+    window.scrollTo(0, 0);
   }
   submit.addEventListener('click', function () { if (draft.bids.indexOf(null) < 0) goStage(true); });
   back.addEventListener('click', function () { goStage(false); });
@@ -884,7 +993,7 @@ function wireGame(over) {
       var ok = idx.every(function (k) { return draft.bids[k] !== null && draft.tricks[k] !== null; });
       if (!ok) { el.textContent = 'Pick both bids and both trick counts.'; return; }
       var r = scoreTeam(idx.map(function (k) { return { name: state.names[k], bid: draft.bids[k], took: draft.tricks[k] }; }), c.bags[t]);
-      var s = '<span class="big">' + sgn(r.pts) + ' points</span>, bags ' + c.bags[t] + ' → ' + r.bagsAfter + '<ul>';
+      var s = esc(teamName(t)) + ': <span class="big">' + sgn(r.pts) + ' points</span>, bags ' + c.bags[t] + ' → ' + r.bagsAfter + '<ul>';
       r.lines.forEach(function (l) { s += '<li>' + esc(l) + '</li>'; });
       el.innerHTML = s + '</ul>';
     });
@@ -1422,7 +1531,7 @@ function renderDisplay() {
 }
 
 function render() {
-  app.className = 'wrap' + (view === 'display' ? ' wide' : '');
+  app.style.paddingBottom = ''; app.className = 'wrap' + (view === 'display' ? ' wide' : view === 'game' && state ? ' gm' : '');
   if (view === 'display') renderDisplay();
   else if (view === 'setup') renderSetup();
   else if (view === 'game' && state) renderGame();
