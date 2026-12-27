@@ -295,6 +295,9 @@ body:has(.wrap.gm){padding-block:6px 24px}
 .gm .foot:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;background:var(--surface);color:var(--ink);border-top:2px solid var(--ink);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
 </style>
 <style>.entry [hidden]{display:none!important}.gm .entry{margin-top:8px}</style>
+<style>.series{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 28px;background:#fbf6e8;color:#14201a;border-radius:18px;padding:6px 16px;font-weight:700;font-size:clamp(1.1rem,3.4vmin,2.2rem)}
+.series b{font-size:1.5em;font-variant-numeric:tabular-nums;margin:0 4px}.series .sl{font-size:.7em;text-transform:uppercase;letter-spacing:.08em;color:#4a574f}.series strong{flex-basis:100%;text-align:center;color:#9c2f1c}
+.newseries{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:1rem;color:inherit}.newseries input{width:22px;height:22px;flex:none}</style>
 <style>#authbar{max-width:760px;margin:28px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px}#authbar a{color:var(--muted)}#authbar button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px}body:has(.wrap.wide) #authbar{display:none}</style>
 <div class="wrap" id="app"></div>
 
@@ -414,7 +417,7 @@ function flushLive() {
     ? { mode: 'game', state: { names: state.names, startDealer: state.startDealer, hands: state.hands }, draft: draft || newDraft() }
     : { mode: 'idle' };
   body.updated = Date.now();
-  if (body.mode === 'game') body.gid = store.currentId;
+  if (body.mode === 'game') { body.gid = store.currentId; body.done = !!(cur() && cur().submitted); }
   liveDoc.set(body).then(function () { setLiveStatus('on'); }, function () { setLiveStatus('error'); })
     .then(function () { liveBusy = false; if (livePending) flushLive(); });
 }
@@ -519,7 +522,7 @@ function watchOthers(db) {
   db.collection('shared').onSnapshot(function (snap) {
     var games = [];
     var records = snap.docs.map(function (d) { return d.data(); });
-    records.forEach(function (r) { if (r && r.deleted) dead[r.id] = true; });
+    records.forEach(function (r) { if (r && r.deleted) dead[r.id] = true; if (r && r.done) dead[r.id] = true; });
     dropRemoved(records);
     snap.docs.forEach(function (d) {
       var r = d.data();
@@ -551,7 +554,7 @@ function allGames() {
 /* which live game this screen is showing */
 function activeGames() {
   return liveGames.filter(function (x) {
-    return x.id !== 'current' && x.d && x.d.mode === 'game' && x.d.state && x.d.gid && !dead[x.d.gid] && !(store.deleted && store.deleted[x.d.gid]) && Date.now() - x.d.updated < 12 * 3600000;
+    return x.id !== 'current' && x.d && x.d.mode === 'game' && x.d.state && x.d.gid && !dead[x.d.gid] && !x.d.done && !(compute(x.d.state).winner !== null && Date.now() - x.d.updated > 600000) && !(store.deleted && store.deleted[x.d.gid]) && Date.now() - x.d.updated < 12 * 3600000;
   }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
 }
 function pickLive() {
@@ -1530,6 +1533,52 @@ function renderDisplay() {
   });
 }
 
+/* SERIES */
+function teamKey(s, t) { return s.names.filter(function (n, i) { return i % 2 === t; }).map(function (n) { return String(n).trim().toLowerCase(); }).sort().join('|'); }
+function seriesScore(s, gid) {
+  var mine = [teamKey(s, 0), teamKey(s, 1)], wins = [0, 0];
+  var list = allGames().filter(function (g) { return g.id !== gid && g.state && g.state.names; });
+  var now = allGames().filter(function (g) { return g.id === gid; })[0];
+  var at = now ? now.created : Infinity;
+  list = list.filter(function (g) {
+    var k = [teamKey(g.state, 0), teamKey(g.state, 1)];
+    return (g.created || 0) <= at && ((k[0] === mine[0] && k[1] === mine[1]) || (k[0] === mine[1] && k[1] === mine[0]));
+  });
+  list.push({ created: at, state: s });
+  list.sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
+  list.forEach(function (g) {
+    if (g.state.newSeries) wins = [0, 0];
+    var w = compute(g.state).winner;
+    if (w === 0 || w === 1) wins[teamKey(g.state, w) === mine[0] ? 0 : 1]++;
+  });
+  return wins;
+}
+var displayNoSeries = renderDisplay;
+renderDisplay = function () {
+  displayNoSeries();
+  var d = displayData;
+  if (!d || d.mode !== 'game' || !d.state) return;
+  var s = d.state, w = seriesScore(s, d.gid), done = compute(s).winner !== null;
+  var name = function (t) { return s.names.filter(function (n, i) { return i % 2 === t; }).join(' & '); };
+  var note = w[0] && w[0] === w[1] ? (done ? 'Tied. Next game is the rubber!' : 'This is the rubber game!') : '';
+  var el = document.createElement('div'); el.className = 'series';
+  el.innerHTML = '<span class="sl">Games won</span><span>' + esc(name(0)) + ' <b>' + w[0] + '</b></span><span><b>' + w[1] + '</b> ' + esc(name(1)) + '</span>' +
+    (note ? '<strong>' + note + '</strong>' : '');
+  var board = app.querySelector('.board, .dgrid');
+  if (board) board.parentNode.insertBefore(el, board); else app.appendChild(el);
+};
+var setupNoSeries = renderSetup;
+renderSetup = function () {
+  setupNoSeries();
+  var btn = document.getElementById('startBtn');
+  if (!btn) return;
+  var lab = document.createElement('label'); lab.className = 'newseries';
+  lab.innerHTML = '<input type="checkbox" id="newSeries"> Start the series score over';
+  var row = btn.closest('.row') || btn.parentNode;
+  row.parentNode.insertBefore(lab, row);
+  var box = lab.firstChild;
+  btn.addEventListener('click', function () { if (box.checked && view === 'game' && state) { state.newSeries = true; save(); render(); } });
+};
 function render() {
   app.style.paddingBottom = ''; app.className = 'wrap' + (view === 'display' ? ' wide' : view === 'game' && state ? ' gm' : '');
   if (view === 'display') renderDisplay();
