@@ -376,6 +376,9 @@ body:has(.wrap.gm){padding-block:6px 24px}
 #dealPick .box{background:#fbf6e8;color:#14201a;border-radius:20px;padding:16px;width:100%;max-width:420px;margin:auto}#dealPick h2{margin:0 0 12px;font-size:1.3rem;text-align:center}
 #dealPick .names{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dealPick button{font:inherit;font-weight:700;min-height:56px;border:2px solid #14201a;border-radius:14px;background:transparent;color:#14201a;overflow-wrap:anywhere}
 #dealPick button.next{background:#ffd23f}#dealPick small{display:block;font-weight:500;font-size:.7rem}#dealPick .cancel{width:100%;margin-top:12px;min-height:44px;border-color:#ddd5bd}</style>
+<style>#bidinfo{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;margin:0 0 8px}#bidinfo>div{background:#ffd23f;color:#14201a;border-radius:14px;padding:6px 12px;min-width:0;overflow-wrap:anywhere}
+#bidinfo small{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em}#bidinfo b{font-size:1.25rem;margin-right:8px}#bidinfo span{font-weight:700}
+#bidinfo .tr{background:#fff;border:2px solid #ddd5bd;text-align:center;min-width:92px}#bidinfo .tr svg{width:30px;height:30px;display:block;margin:0 auto}</style>
 <style>#authbar{max-width:760px;margin:28px auto 0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px}#authbar a{color:var(--muted)}#authbar button{font:inherit;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px}body:has(.wrap.wide) #authbar{display:none}</style>
 <div class="wrap" id="app"></div>
 
@@ -1079,6 +1082,10 @@ function wireGame(over) {
     document.getElementById('bidbox').closest('.panel').hidden = scoring;
     document.getElementById('results').hidden = !scoring;
     if (scoring) app.style.paddingBottom = '110px';
+    var tag = document.getElementById('bidinfo');
+    if (!tag) { tag = document.createElement('div'); tag.id = 'bidinfo'; var back = document.getElementById('backBid'); back.parentNode.insertBefore(tag, back); }
+    if (scoring) tag.innerHTML = '<div><small>Has the bid</small><b>' + esc(state.names[draft.bidder]) + '</b><span>' + (draft.bid === MOON ? 'Shooting the moon' : 'Bid ' + draft.bid) + '</span></div>' +
+      '<div class="tr"><small>Trump</small>' + suitSvg(draft.trump) + '<span>' + SUIT_NAME[draft.trump] + '</span></div>';
   }
   function commit() { save(); paint(); }
   document.getElementById('backBid').addEventListener('click', function () { trumpEdit = true; paintTrump(); paint(); });
